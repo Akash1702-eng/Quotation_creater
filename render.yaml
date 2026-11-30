@@ -31,3 +31,7 @@ services:
         sync: false
       - key: SMTP_FROM
         value: platformotp1702@gmail.com
+      - key: GAS_EMAIL_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false

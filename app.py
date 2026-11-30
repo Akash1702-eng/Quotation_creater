@@ -9,19 +9,25 @@ import hmac
 import html
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import re
 import secrets
 import smtplib
+import socket
 import ssl
 import threading
 import time
 from urllib.parse import urlparse
+import urllib.request
+import urllib.error
 
 from flask import Flask, jsonify, make_response, request, send_file, send_from_directory, session
 import pymupdf
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 BASE_DIR = Path(__file__).resolve().parent
 USERS_DB = BASE_DIR / "studio_users.json"
@@ -55,6 +61,12 @@ SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USERNAME = os.environ.get("SMTP_USERNAME", "").strip()
 SMTP_PASSWORD = re.sub(r"\s+", "", os.environ.get("SMTP_PASSWORD", ""))
 SMTP_FROM = os.environ.get("SMTP_FROM", SMTP_USERNAME).strip()
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "").strip()
+GAS_EMAIL_URL = os.environ.get("GAS_EMAIL_URL", "").strip()
+GAS_EMAIL_SECRET = os.environ.get("GAS_EMAIL_SECRET", PAYMENT_BRIDGE_SECRET).strip()
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+RESEND_FROM = os.environ.get("RESEND_FROM", "").strip()
 
 _raw_db_url = os.environ.get("DATABASE_URL", "").strip()
 if _raw_db_url.startswith("postgres://"):
@@ -255,7 +267,8 @@ def load_users_db() -> dict:
                     except Exception:
                         continue
                 return out
-        except Exception:
+        except Exception as exc:
+            logging.warning("PostgreSQL load_users_db failed: %s", exc)
             return {}
 
     if not USERS_DB.exists():
@@ -338,22 +351,184 @@ def resolve_safe_return_url(candidate: str) -> str:
     return fallback
 
 
-def send_otp_email(to_email: str, otp_code: str) -> None:
-    """Send a 6-digit OTP email via SMTP using configured email and app password."""
-    if not (SMTP_HOST and SMTP_USERNAME and SMTP_PASSWORD):
-        raise RuntimeError("SMTP credentials (SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD) are not configured.")
+_ORIG_SMTP = smtplib.SMTP
+_ORIG_SMTP_SSL = smtplib.SMTP_SSL
 
-    sender_email = SMTP_FROM or SMTP_USERNAME
+
+def _create_ipv4_first_connection(host: str, port: int, timeout: float, source_address=None):
+    """Connect preferring IPv4 addresses so IPv6-less containers avoid false ENETUNREACH."""
+    try:
+        infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+    except OSError:
+        infos = []
+    for af, socktype, proto, _, sa in infos:
+        sock = None
+        try:
+            sock = socket.socket(af, socktype, proto)
+            if timeout is not None:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sa)
+            return sock
+        except OSError:
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+    return socket.create_connection((host, port), timeout, source_address)
+
+
+class _IPv4SMTP(_ORIG_SMTP):
+    """smtplib.SMTP preferring IPv4 sockets while keeping hostname intact for TLS."""
+
+    def _get_socket(self, host, port, timeout):
+        if timeout is not None and not timeout:
+            raise ValueError("Non-blocking socket (timeout=0) is not supported")
+        return _create_ipv4_first_connection(host, port, timeout, self.source_address)
+
+
+class _IPv4SMTPSSL(_ORIG_SMTP_SSL):
+    """smtplib.SMTP_SSL preferring IPv4 sockets while keeping hostname intact for TLS."""
+
+    def _get_socket(self, host, port, timeout):
+        if timeout is not None and not timeout:
+            raise ValueError("Non-blocking socket (timeout=0) is not supported")
+        sock = _create_ipv4_first_connection(host, port, timeout, self.source_address)
+        return self.context.wrap_socket(sock, server_hostname=self._host)
+
+
+def _send_via_smtp(to_email: str, from_email: str, subject: str, plain_body: str, html_body: str) -> None:
+    """Send email via SMTP (STARTTLS 587 or SSL 465) with IPv4-first socket resolution."""
     msg = EmailMessage()
-    msg["Subject"] = f"Quotation Studio Pro — Verification OTP: {otp_code}"
-    msg["From"] = sender_email
+    msg["Subject"] = subject
+    msg["From"] = from_email
     msg["To"] = to_email
-    msg.set_content(
+    msg.set_content(plain_body)
+    msg.add_alternative(html_body, subtype="html")
+
+    smtp_cls = _IPv4SMTP if smtplib.SMTP is _ORIG_SMTP else smtplib.SMTP
+    smtp_ssl_cls = _IPv4SMTPSSL if smtplib.SMTP_SSL is _ORIG_SMTP_SSL else smtplib.SMTP_SSL
+
+    if SMTP_PORT == 465:
+        context = ssl.create_default_context()
+        with smtp_ssl_cls(SMTP_HOST, SMTP_PORT, timeout=8, context=context) as server:
+            server.login(SMTP_USERNAME, SMTP_PASSWORD)
+            server.send_message(msg)
+    else:
+        with smtp_cls(SMTP_HOST, SMTP_PORT, timeout=8) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(SMTP_USERNAME, SMTP_PASSWORD)
+            server.send_message(msg)
+
+
+def _send_via_gas(to_email: str, subject: str, text: str, html_body: str) -> None:
+    """Send email via Google Apps Script Web App over HTTPS (port 443, uses Gmail)."""
+    payload = json.dumps({
+        "token": GAS_EMAIL_SECRET,
+        "to": to_email,
+        "subject": subject,
+        "text": text,
+        "html": html_body,
+        "from_name": "Quotation Studio Pro",
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        GAS_EMAIL_URL,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8", errors="replace").strip()
+            if resp.status not in (200, 201):
+                raise RuntimeError(f"Apps Script HTTP {resp.status}: {raw[:200]}")
+            if raw.startswith("{"):
+                data = json.loads(raw)
+                if not data.get("ok"):
+                    raise RuntimeError(data.get("error") or f"Apps Script error: {raw[:200]}")
+            elif "ServiceLogin" in raw or "accounts.google.com" in raw:
+                raise RuntimeError("Apps Script Web App must allow access to 'Anyone'.")
+    except urllib.error.HTTPError as he:
+        body = he.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Apps Script HTTP {he.code}: {body[:200]}") from he
+
+
+def _send_via_brevo(to_email: str, from_email: str, subject: str, text: str, html_body: str) -> None:
+    """Send email via Brevo HTTPS API (free 300 emails/day, port 443)."""
+    sender = BREVO_SENDER_EMAIL or from_email
+    payload = json.dumps({
+        "sender": {"name": "Quotation Studio Pro", "email": sender},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        "textContent": text,
+        "htmlContent": html_body,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=payload,
+        headers={
+            "api-key": BREVO_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status not in (200, 201, 202):
+                raise RuntimeError(f"Brevo HTTP {resp.status}: {resp.read().decode('utf-8', errors='replace')}")
+    except urllib.error.HTTPError as he:
+        body = he.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Brevo HTTP {he.code}: {body}") from he
+
+
+def _send_via_resend(to_email: str, from_email: str, subject: str, text: str, html_body: str) -> None:
+    """Send email via Resend.com HTTP API over HTTPS (port 443)."""
+    sender = RESEND_FROM
+    if not sender:
+        domain = from_email.split("@")[-1].lower() if "@" in from_email else ""
+        free_domains = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com"}
+        sender = "onboarding@resend.dev" if (not domain or domain in free_domains) else from_email
+    payload = json.dumps({
+        "from": f"Quotation Studio Pro <{sender}>",
+        "to": [to_email],
+        "subject": subject,
+        "text": text,
+        "html": html_body,
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {RESEND_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status not in (200, 201):
+                raise RuntimeError(f"Resend HTTP {resp.status}: {resp.read().decode('utf-8', errors='replace')}")
+    except urllib.error.HTTPError as he:
+        body = he.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Resend HTTP {he.code}: {body}") from he
+
+
+def send_otp_email(to_email: str, otp_code: str) -> None:
+    """Send a 6-digit OTP email via HTTPS email APIs (port 443) or SMTP."""
+    sender_email = SMTP_FROM or SMTP_USERNAME or "noreply@quotation-studio.com"
+    subject = f"Quotation Studio Pro — Verification OTP: {otp_code}"
+    plain_body = (
         f"Your Quotation Studio Pro verification code is: {otp_code}\n\n"
         f"This code expires in {OTP_TTL_SECONDS // 60} minutes.\n"
         "If you did not request this code, please ignore this email."
     )
-    msg.add_alternative(
+    html_body = (
         f'<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;'
         f'border:1px solid #e2e8f0;border-radius:12px;background:#ffffff">'
         f'<h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">Quotation Studio Pro</h2>'
@@ -361,22 +536,46 @@ def send_otp_email(to_email: str, otp_code: str) -> None:
         f'<div style="font-size:30px;font-weight:700;letter-spacing:8px;text-align:center;padding:16px 20px;'
         f'background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;color:#0f172a;margin:16px 0">{otp_code}</div>'
         f'<p style="margin:0;color:#64748b;font-size:12px">This OTP is valid for {OTP_TTL_SECONDS // 60} minutes. Do not share it with anyone.</p>'
-        f'</div>',
-        subtype="html",
+        f'</div>'
     )
 
-    if SMTP_PORT == 465:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20, context=context) as server:
-            server.login(SMTP_USERNAME, SMTP_PASSWORD)
-            server.send_message(msg)
-    else:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as server:
-            server.ehlo()
-            server.starttls()
-            server.ehlo()
-            server.login(SMTP_USERNAME, SMTP_PASSWORD)
-            server.send_message(msg)
+    https_providers = []
+    if GAS_EMAIL_URL:
+        https_providers.append(("Google Apps Script", lambda: _send_via_gas(to_email, subject, plain_body, html_body)))
+    if BREVO_API_KEY:
+        https_providers.append(("Brevo API", lambda: _send_via_brevo(to_email, sender_email, subject, plain_body, html_body)))
+    if RESEND_API_KEY:
+        https_providers.append(("Resend API", lambda: _send_via_resend(to_email, sender_email, subject, plain_body, html_body)))
+
+    smtp_providers = []
+    if SMTP_HOST and SMTP_USERNAME and SMTP_PASSWORD:
+        smtp_providers.append(("SMTP", lambda: _send_via_smtp(to_email, sender_email, subject, plain_body, html_body)))
+
+    is_cloud = bool(os.environ.get("RENDER") or os.environ.get("VERCEL") or os.environ.get("DYNO"))
+    providers = (https_providers + smtp_providers) if (is_cloud or https_providers) else (smtp_providers + https_providers)
+    if not providers:
+        raise RuntimeError("No email provider configured. Set GAS_EMAIL_URL, BREVO_API_KEY, RESEND_API_KEY, or SMTP_* env vars.")
+
+    errors = []
+    for name, send_fn in providers:
+        try:
+            send_fn()
+            return
+        except Exception as exc:
+            logging.warning("Email transport %s failed: %s", name, exc)
+            errors.append((name, exc))
+
+    last_name, last_err = errors[-1]
+    if is_cloud and not https_providers and last_name == "SMTP" and (
+        (isinstance(last_err, OSError) and getattr(last_err, "errno", None) in (101, 110, 111, 113))
+        or "unreachable" in str(last_err).lower()
+        or "timed out" in str(last_err).lower()
+    ):
+        raise RuntimeError(
+            f"Render Free blocks SMTP ports 465/587 ({last_err}). "
+            "Add BREVO_API_KEY or GAS_EMAIL_URL in Render Environment Variables to send OTP emails over HTTPS."
+        ) from last_err
+    raise RuntimeError("; ".join(f"{n}: {e}" for n, e in errors)) from last_err
 
 
 @app.get("/healthz")
