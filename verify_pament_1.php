@@ -9,7 +9,7 @@ declare(strict_types=1);
 $BRIDGE_CFG = [
     'bridge_secret'       => '3b4d6f0d7e9a4c1f8b2e5a6d9c0f1e2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8',
     'razorpay_key_id'     => 'rzp_live_SzziyLkZVWSPYh',
-    // Optional: paste your Razorpay Live Key Secret here to enable Orders API + signature check.
+    // Required for UPI Intent/QR on live checkout: paste your Razorpay Live Key Secret here (or set RAZORPAY_KEY_SECRET env var).
     'razorpay_key_secret' => '',
     'default_return_url'  => 'http://127.0.0.1:5000/',
 ];
@@ -26,6 +26,10 @@ function getRazorpayKeyId(): string {
 
 function getRazorpayKeySecret(): string {
     global $BRIDGE_CFG;
+    $env = getenv('RAZORPAY_KEY_SECRET');
+    if (is_string($env) && trim($env) !== '') {
+        return trim($env);
+    }
     return trim((string) ($BRIDGE_CFG['razorpay_key_secret'] ?? ''));
 }
 
@@ -269,7 +273,6 @@ $rzpPayload = [
     'key'         => getRazorpayKeyId(),
     'amount'      => $amountInt,
     'currency'    => $currency,
-    'order_id'    => $orderId,
     'name'        => 'Quotation Studio Pro',
     'description' => 'Payment ' . $qno . ' (' . $txRef . ')',
     'prefill'     => [
@@ -277,7 +280,22 @@ $rzpPayload = [
         'email'   => $customerEmail,
         'contact' => $customerPhone,
     ],
+    'config'      => [
+        'display' => [
+            'blocks' => [
+                'upi_block' => [
+                    'name'        => 'Pay via UPI / QR',
+                    'instruments' => [['method' => 'upi']],
+                ],
+            ],
+            'sequence'    => ['block.upi_block'],
+            'preferences' => ['show_default_blocks' => true],
+        ],
+    ],
 ];
+if ($orderId !== '') {
+    $rzpPayload['order_id'] = $orderId;
+}
 $rzpJson = json_encode($rzpPayload, JSON_UNESCAPED_SLASHES);
 if ($rzpJson === false) {
     $rzpJson = '{}';
@@ -444,6 +462,7 @@ if ($rzpJson === false) {
           description: cfg.description,
           prefill: cfg.prefill || {},
           theme: { color: '#2563eb' },
+          config: cfg.config || undefined,
           handler: function (resp) {
             submitting = true;
             document.getElementById('fStep').value = 'complete';
@@ -460,6 +479,12 @@ if ($rzpJson === false) {
           options.order_id = cfg.order_id;
         }
         var rzp = new window.Razorpay(options);
+        if (typeof rzp.on === 'function') {
+          rzp.on('payment.failed', function (ev) {
+            var reason = (ev && ev.error && (ev.error.description || ev.error.reason)) || 'Payment failed. Please try another method.';
+            alert(reason);
+          });
+        }
         rzp.open();
       }
 

@@ -13,6 +13,8 @@ services:
         generateValue: true
       - key: RAZORPAY_KEY_ID
         value: rzp_live_SzziyLkZVWSPYh
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
       - key: PAYMENT_BRIDGE_URL
         value: https://onlineclothier.infinityfreeapp.com/verify_pament_1.php
       - key: PAYMENT_BRIDGE_SECRET

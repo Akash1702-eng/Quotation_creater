@@ -51,7 +51,8 @@ def load_env_file(env_path: Path) -> None:
 load_env_file(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("SECRET_KEY", secrets.token_hex(32))
-RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
 RETURN_URL = os.environ.get("RETURN_URL", "http://127.0.0.1:5000/")
 PAYMENT_BRIDGE_URL = os.environ.get("PAYMENT_BRIDGE_URL", "")
 PAYMENT_BRIDGE_SECRET = os.environ.get("PAYMENT_BRIDGE_SECRET", SECRET_KEY)
@@ -627,7 +628,7 @@ def auth_status():
         "expired_plan": None,
         "trial_eligible": True,
         "plans": list(PLANS.values()),
-        "razorpay_enabled": bool(RAZORPAY_KEY_ID and PAYMENT_BRIDGE_URL),
+        "razorpay_enabled": bool(RAZORPAY_KEY_ID and (RAZORPAY_KEY_SECRET or PAYMENT_BRIDGE_URL)),
     })
 
 
@@ -777,14 +778,82 @@ def api_activate_trial():
     })
 
 
+def _create_razorpay_order(amount_paise: int, currency: str, tx_ref: str, qno: str) -> str:
+    """Create a Razorpay Orders API order over HTTPS so UPI Intent/QR works reliably."""
+    auth_raw = f"{RAZORPAY_KEY_ID}:{RAZORPAY_KEY_SECRET}".encode("utf-8")
+    auth_b64 = base64.b64encode(auth_raw).decode("ascii")
+    payload = json.dumps({
+        "amount": amount_paise,
+        "currency": currency,
+        "receipt": tx_ref,
+        "notes": {"quotation_no": qno, "tx_ref": tx_ref},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.razorpay.com/v1/orders",
+        data=payload,
+        headers={
+            "Authorization": f"Basic {auth_b64}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            decoded = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as he:
+        err_body = he.read().decode("utf-8", errors="replace")
+        try:
+            err_msg = json.loads(err_body).get("error", {}).get("description") or err_body
+        except Exception:
+            err_msg = err_body or f"HTTP {he.code}"
+        raise RuntimeError(f"Razorpay order creation failed: {err_msg}") from he
+    if not isinstance(decoded, dict) or not decoded.get("id"):
+        raise RuntimeError("Razorpay Orders API did not return an order ID.")
+    return str(decoded["id"])
+
+
+def _activate_paid_plan(
+    verified_email: str,
+    plan_id: str,
+    payment_id: str,
+    order_id: str,
+    tx_ref: str,
+    now_int: int,
+) -> dict:
+    """Persist an activated subscription plan for an authenticated email."""
+    plan_spec = PLANS[plan_id]
+    activated_plan = {
+        "id": plan_spec["id"],
+        "name": plan_spec["name"],
+        "duration": plan_spec["duration"],
+        "short_label": plan_spec["short_label"],
+        "amount_rupees": plan_spec["amount_rupees"],
+        "payment_id": payment_id,
+        "order_id": order_id,
+        "tx_ref": tx_ref,
+        "activated_at": now_int,
+        "expires_at": now_int + plan_spec["days"] * 86400,
+        "is_trial": False,
+    }
+    db = load_users_db()
+    rec = db.get(verified_email) or {"email": verified_email}
+    rec["trial_used"] = True
+    rec["plan"] = activated_plan
+    db[verified_email] = rec
+    save_users_db(db)
+    return activated_plan
+
+
 @app.post("/api/payment/initiate")
 def api_payment_initiate():
-    """Create a signed cross-domain Razorpay bridge payload for one of the paid subscription plans."""
+    """Initiate payment via direct Razorpay Orders API (when secret configured) or signed bridge."""
     verified_email = session.get("verified_email")
     if not verified_email or int(session.get("session_expires_at", 0) or 0) <= time.time():
         return jsonify({"ok": False, "error": "Email verification required before initiating payment."}), 401
-    if not (RAZORPAY_KEY_ID and PAYMENT_BRIDGE_URL and PAYMENT_BRIDGE_SECRET):
-        return jsonify({"ok": False, "error": "Razorpay payment bridge is not configured on the server."}), 500
+    use_direct = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+    use_bridge = bool(RAZORPAY_KEY_ID and PAYMENT_BRIDGE_URL and PAYMENT_BRIDGE_SECRET)
+    if not (use_direct or use_bridge):
+        return jsonify({"ok": False, "error": "Razorpay payment gateway is not configured on the server."}), 500
 
     data = request.get_json(silent=True) or {}
     plan_id = str(data.get("plan_id", "")).strip().lower()
@@ -809,6 +878,44 @@ def api_payment_initiate():
 
     tx_ref = f"QTX-{secrets.token_hex(6).upper()}"
     ts = str(int(time.time()))
+
+    if use_direct:
+        try:
+            order_id = _create_razorpay_order(amount_paise, currency, tx_ref, qno)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 502
+
+        with _lock:
+            _pending_payments[tx_ref] = {
+                "plan_id": plan_id,
+                "amount_paise": amount_paise,
+                "currency": currency,
+                "qno": qno,
+                "order_id": order_id,
+                "email": verified_email,
+                "return_url": safe_return,
+                "created_at": int(ts),
+                "status": "pending",
+            }
+        return jsonify({
+            "ok": True,
+            "mode": "direct",
+            "order": {
+                "key": RAZORPAY_KEY_ID,
+                "amount": amount_paise,
+                "currency": currency,
+                "order_id": order_id,
+                "name": "Quotation Studio Pro",
+                "description": f"{plan['name']} ({tx_ref})",
+                "tx_ref": tx_ref,
+                "prefill": {
+                    "name": customer_name,
+                    "email": customer_email,
+                    "contact": customer_phone,
+                },
+            },
+        })
+
     canonical = f"{tx_ref}|{amount_paise}|{currency}|{qno}|{safe_return}|{ts}"
     bridge_sig = sign_hmac(PAYMENT_BRIDGE_SECRET, canonical)
 
@@ -826,6 +933,7 @@ def api_payment_initiate():
 
     return jsonify({
         "ok": True,
+        "mode": "bridge",
         "bridge_url": PAYMENT_BRIDGE_URL,
         "fields": {
             "tx_ref": tx_ref,
@@ -840,6 +948,55 @@ def api_payment_initiate():
             "ts": ts,
             "bridge_sig": bridge_sig,
         },
+    })
+
+
+@app.post("/api/payment/verify-direct")
+def api_payment_verify_direct():
+    """Verify Razorpay Checkout signature returned from direct Orders API payment."""
+    verified_email = session.get("verified_email")
+    if not verified_email or int(session.get("session_expires_at", 0) or 0) <= time.time():
+        return jsonify({"ok": False, "error": "Session not authenticated."}), 401
+    if not RAZORPAY_KEY_SECRET:
+        return jsonify({"ok": False, "error": "Direct Razorpay verification is not configured."}), 500
+
+    data = request.get_json(silent=True) or {}
+    tx_ref = str(data.get("tx_ref", "")).strip()
+    payment_id = str(data.get("razorpay_payment_id", "")).strip()
+    order_id = str(data.get("razorpay_order_id", "")).strip()
+    signature = str(data.get("razorpay_signature", "")).strip()
+
+    if not (tx_ref and payment_id and order_id and signature):
+        return jsonify({"ok": False, "error": "Incomplete Razorpay verification payload."}), 400
+
+    expected_sig = sign_hmac(RAZORPAY_KEY_SECRET, f"{order_id}|{payment_id}")
+    if not hmac.compare_digest(expected_sig, signature):
+        return jsonify({"ok": False, "error": "Invalid Razorpay payment signature."}), 403
+
+    now_int = int(time.time())
+    with _lock:
+        pending = _pending_payments.get(tx_ref)
+        if not pending or pending.get("email") != verified_email:
+            return jsonify({"ok": False, "error": "Unknown or mismatched payment session."}), 404
+        if pending.get("order_id") != order_id:
+            return jsonify({"ok": False, "error": "Order ID mismatch."}), 400
+        if pending.get("status") == "paid":
+            active, _, _ = get_plan_state(verified_email)
+            return jsonify({"ok": True, "plan": active, "payment": {"status": "paid", "payment_id": payment_id, "order_id": order_id}})
+
+        plan_id = str(pending.get("plan_id", ""))
+        if plan_id not in PLANS:
+            return jsonify({"ok": False, "error": "Invalid subscription plan."}), 400
+        pending["status"] = "paid"
+        pending["payment_id"] = payment_id
+        activated_plan = _activate_paid_plan(verified_email, plan_id, payment_id, order_id, tx_ref, now_int)
+
+    return jsonify({
+        "ok": True,
+        "payment": {"status": "paid", "tx_ref": tx_ref, "payment_id": payment_id, "order_id": order_id},
+        "plan": activated_plan,
+        "expired_plan": None,
+        "trial_eligible": False,
     })
 
 
@@ -901,25 +1058,7 @@ def api_payment_confirm():
             if int(amount_paise or 0) != plan_spec["amount_rupees"] * 100:
                 return jsonify({"ok": False, "error": "Plan payment amount mismatch."}), 400
 
-            activated_plan = {
-                "id": plan_spec["id"],
-                "name": plan_spec["name"],
-                "duration": plan_spec["duration"],
-                "short_label": plan_spec["short_label"],
-                "amount_rupees": plan_spec["amount_rupees"],
-                "payment_id": payment_id,
-                "order_id": order_id,
-                "tx_ref": tx_ref,
-                "activated_at": now_int,
-                "expires_at": now_int + plan_spec["days"] * 86400,
-                "is_trial": False,
-            }
-            db = load_users_db()
-            rec = db.get(verified_email) or {"email": verified_email}
-            rec["trial_used"] = True
-            rec["plan"] = activated_plan
-            db[verified_email] = rec
-            save_users_db(db)
+            activated_plan = _activate_paid_plan(verified_email, plan_id, payment_id, order_id, tx_ref, now_int)
 
     return jsonify({
         "ok": True,

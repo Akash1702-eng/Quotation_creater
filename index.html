@@ -3107,6 +3107,89 @@ body.exporting .del{display:none}
     }
   }
 
+  let razorpayScriptPromise = null;
+  function loadRazorpayCheckoutJs() {
+    if (typeof window.Razorpay === 'function') return Promise.resolve();
+    if (razorpayScriptPromise) return razorpayScriptPromise;
+    razorpayScriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.async = true;
+      s.onload = () => (typeof window.Razorpay === 'function' ? resolve() : reject(new Error('Razorpay checkout unavailable.')));
+      s.onerror = () => { razorpayScriptPromise = null; reject(new Error('Failed to load Razorpay Checkout script.')); };
+      document.head.appendChild(s);
+    });
+    return razorpayScriptPromise;
+  }
+
+  async function openDirectRazorpayCheckout(order) {
+    await loadRazorpayCheckoutJs();
+    const options = {
+      key: order.key,
+      amount: order.amount,
+      currency: order.currency || 'INR',
+      order_id: order.order_id,
+      name: order.name || 'Quotation Studio Pro',
+      description: order.description || 'Subscription Plan',
+      prefill: order.prefill || {},
+      theme: { color: '#2563eb' },
+      config: {
+        display: {
+          blocks: {
+            upi_block: {
+              name: 'Pay via UPI / QR',
+              instruments: [{ method: 'upi' }]
+            }
+          },
+          sequence: ['block.upi_block'],
+          preferences: { show_default_blocks: true }
+        }
+      },
+      handler: async resp => {
+        try {
+          const vRes = await fetch('/api/payment/verify-direct', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tx_ref: order.tx_ref,
+              razorpay_payment_id: resp.razorpay_payment_id || '',
+              razorpay_order_id: resp.razorpay_order_id || order.order_id,
+              razorpay_signature: resp.razorpay_signature || ''
+            })
+          });
+          const vData = await vRes.json().catch(() => ({}));
+          if (!vRes.ok || !vData.ok || !vData.plan) {
+            throw new Error(vData.error || 'Payment signature verification failed.');
+          }
+          activePlan = vData.plan;
+          expiredPlan = null;
+          trialEligible = false;
+          try { window.history.replaceState({}, '', '/'); } catch (e) {}
+          showScreen('studio');
+          showPaymentToast(`${vData.plan.name} activated! Payment ID: ${resp.razorpay_payment_id}`, true);
+        } catch (err) {
+          showPlanAlert(err && err.message ? err.message : 'Payment verification failed.', 'error');
+          resetPlanButtons();
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          showPlanAlert('Payment was cancelled. Select any plan above to try again.', 'error');
+          resetPlanButtons();
+        }
+      }
+    };
+    const rzp = new window.Razorpay(options);
+    if (typeof rzp.on === 'function') {
+      rzp.on('payment.failed', ev => {
+        const desc = (ev && ev.error && (ev.error.description || ev.error.reason)) || 'Payment failed. Please try again.';
+        showPlanAlert(desc, 'error');
+        resetPlanButtons();
+      });
+    }
+    rzp.open();
+  }
+
   async function initiatePlanPayment(planId) {
     if (planId === 'trial') {
       await activateFreeTrial();
@@ -3119,7 +3202,7 @@ body.exporting .del{display:none}
     const btns = $$('[data-select-plan]');
     btns.forEach(b => { b.disabled = true; });
     const activeBtn = document.querySelector(`[data-select-plan="${planId}"]`);
-    if (activeBtn) activeBtn.textContent = 'Redirecting to Razorpay...';
+    if (activeBtn) activeBtn.textContent = 'Opening Razorpay...';
     showPlanAlert('');
 
     try {
@@ -3142,6 +3225,10 @@ body.exporting .del{display:none}
       const data = await res.json();
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Could not initiate plan payment.');
+      }
+      if (data.mode === 'direct' && data.order) {
+        await openDirectRazorpayCheckout(data.order);
+        return;
       }
       submitBridgeForm(data.bridge_url, data.fields);
     } catch (err) {
