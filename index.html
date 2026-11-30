@@ -1,0 +1,4882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotation Studio Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   APP DESIGN SYSTEM & STUDIO SHELL
+========================================================= */
+:root{
+  --ui-bg:#e8edf3;
+  --ui-surface:#ffffff;
+  --ui-surface-2:#f8fafc;
+  --ui-border:#e2e8f0;
+  --ui-border-strong:#cbd5e1;
+  --ui-text:#0f172a;
+  --ui-muted:#64748b;
+  --ui-primary:#2563eb;
+  --ui-primary-hover:#1d4ed8;
+  --ui-primary-soft:#eff6ff;
+  --ui-success:#059669;
+  --ui-success-soft:#ecfdf5;
+  --ui-warn:#d97706;
+  --ui-warn-soft:#fffbeb;
+  --ui-danger:#dc2626;
+  --ui-danger-soft:#fef2f2;
+  --topbar-h:58px;
+  --sidebar-w:420px;
+
+  /* Active Quotation Template Theme Variables */
+  --accent:#b5650f;
+  --accent-dark:#8c4c08;
+  --accent-soft:#fff7ed;
+  --accent-mid:#fed7aa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter','Poppins',system-ui,-apple-system,sans-serif;
+  background:var(--ui-bg);
+  color:var(--ui-text);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit}
+[hidden]{display:none !important}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#64748b}
+
+/* =========================================================
+   ATTRACTIVE SPLIT LOGIN & 3-PLAN PAYMENT GATE
+========================================================= */
+.otp-gate,.plan-gate{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  overflow:auto;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(59,130,246,.28), transparent 42%),
+    radial-gradient(circle at 86% 82%, rgba(245,158,11,.22), transparent 44%),
+    linear-gradient(135deg,#070d19 0%,#131c31 52%,#0b1222 100%);
+}
+.login-shell{
+  width:100%;
+  max-width:920px;
+  display:grid;
+  grid-template-columns:1.08fr .92fr;
+  background:#ffffff;
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 32px 80px -12px rgba(0,0,0,.65);
+  border:1px solid rgba(255,255,255,.14);
+  animation:fadeUp .3s ease;
+}
+.login-hero{
+  padding:40px 34px;
+  color:#f8fafc;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(59,130,246,.28), transparent 45%),
+    linear-gradient(155deg,#0f172a 0%,#1e1b4b 58%,#0f172a 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:28px;
+}
+.hero-brand{display:flex;align-items:center;gap:12px}
+.otp-logo{
+  width:46px;height:46px;border-radius:13px;
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  display:grid;place-items:center;flex-shrink:0;
+  box-shadow:0 8px 20px rgba(217,119,6,.45);
+}
+.hero-brand h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.hero-brand span{font-size:12px;color:#cbd5e1;display:block}
+.hero-copy h1{font-size:26px;font-weight:700;line-height:1.22;letter-spacing:-.02em;margin-bottom:10px}
+.hero-copy p{font-size:13.5px;color:#cbd5e1;line-height:1.55}
+.hero-features{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.hero-features li{display:flex;align-items:center;gap:9px;font-size:13px;color:#e2e8f0}
+.hero-features li::before{
+  content:'✓';width:20px;height:20px;border-radius:99px;flex-shrink:0;
+  background:rgba(16,185,129,.2);color:#34d399;font-weight:700;font-size:11px;
+  display:grid;place-items:center;border:1px solid rgba(52,211,153,.35);
+}
+
+.login-panel{
+  padding:38px 34px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:#ffffff;
+}
+.login-panel-head{margin-bottom:22px}
+.login-panel-head h2{font-size:22px;font-weight:700;color:#0f172a;letter-spacing:-.02em}
+.login-panel-head p{font-size:13px;color:var(--ui-muted);margin-top:4px;line-height:1.45}
+.session-note{
+  margin-top:18px;
+  padding:10px 12px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  font-size:12px;
+  color:#475569;
+  display:flex;align-items:center;gap:8px;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.otp-field{margin-bottom:14px}
+.otp-field label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px}
+.otp-input{
+  width:100%;
+  padding:12px 14px;
+  border:1.5px solid var(--ui-border-strong);
+  border-radius:11px;
+  font-size:14px;
+  color:var(--ui-text);
+  background:#f8fafc;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.otp-input:focus{outline:none;background:#fff;border-color:var(--ui-primary);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.otp-btn{
+  width:100%;
+  padding:12px 16px;
+  border:0;
+  border-radius:11px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .08s,background .15s,opacity .15s;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.otp-btn:active{transform:scale(.99)}
+.otp-btn.primary{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(37,99,235,.28);
+}
+.otp-btn.primary:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+.otp-btn:disabled{opacity:.6;cursor:not-allowed}
+
+.otp-digits{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:8px;
+  margin:12px 0 14px;
+}
+.otp-digits input{
+  width:100%;
+  height:52px;
+  text-align:center;
+  font-size:21px;
+  font-weight:700;
+  border:1.5px solid var(--ui-border-strong);
+  border-radius:11px;
+  color:var(--ui-text);
+  background:#f8fafc;
+  transition:all .15s;
+}
+.otp-digits input:focus{
+  outline:none;
+  border-color:var(--ui-primary);
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+.otp-meta-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  color:var(--ui-muted);
+  margin-bottom:14px;
+}
+.link-btn{
+  border:0;
+  background:none;
+  color:var(--ui-primary);
+  font-weight:600;
+  font-size:12px;
+  cursor:pointer;
+  padding:2px 4px;
+}
+.link-btn:hover{text-decoration:underline}
+.link-btn:disabled{color:#94a3b8;cursor:not-allowed;text-decoration:none}
+
+.otp-alert{
+  font-size:12.5px;
+  padding:10px 12px;
+  border-radius:10px;
+  margin-bottom:14px;
+  line-height:1.4;
+}
+.otp-alert.error{background:var(--ui-danger-soft);color:#b91c1c;border:1px solid #fecaca}
+.otp-alert.info{background:var(--ui-primary-soft);color:#1e40af;border:1px solid #bfdbfe}
+.otp-alert.success{background:var(--ui-success-soft);color:#047857;border:1px solid #a7f3d0}
+
+/* =========================================================
+   SUBSCRIPTION PLANS PAGE (/payment)
+========================================================= */
+.plan-shell{
+  width:100%;
+  max-width:1180px;
+  background:#ffffff;
+  border-radius:22px;
+  padding:28px 30px 32px;
+  box-shadow:0 32px 80px -12px rgba(0,0,0,.65);
+  animation:fadeUp .28s ease;
+}
+.plan-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--ui-border);
+  margin-bottom:22px;
+  flex-wrap:wrap;
+}
+.plan-user-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan-chip{
+  font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;
+  background:#f1f5f9;color:#0f172a;border:1px solid var(--ui-border);
+}
+.plan-chip.green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.plan-title{text-align:center;margin-bottom:22px}
+.plan-title h1{font-size:25px;font-weight:700;color:#0f172a;letter-spacing:-.02em}
+.plan-title p{font-size:13.5px;color:var(--ui-muted);margin-top:5px}
+
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+.plan-card{
+  border:1.5px solid var(--ui-border-strong);
+  border-radius:16px;
+  padding:20px 18px;
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  position:relative;
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.plan-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(15,23,42,.14)}
+.plan-card.trial{
+  border:2px solid #059669;
+  background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 44%);
+}
+.plan-card.trial .plan-badge{background:#059669;color:#fff}
+.plan-card.trial .plan-pay-btn{background:#059669}
+.plan-card.trial .plan-pay-btn:hover{background:#047857}
+.plan-card.trial-used{
+  opacity:.64;
+  border:1.5px dashed #cbd5e1;
+  background:#f8fafc;
+}
+.plan-card.trial-used:hover{transform:none;box-shadow:none}
+.plan-card.trial-used .plan-badge{background:#e2e8f0;color:#475569}
+.plan-card.trial-used .plan-pay-btn{background:#94a3b8;cursor:not-allowed}
+.plan-card.trial-used .plan-pay-btn:hover{background:#94a3b8}
+.plan-card.popular{
+  border:2px solid #2563eb;
+  background:linear-gradient(180deg,#f8fbff 0%,#ffffff 40%);
+  box-shadow:0 14px 34px -10px rgba(37,99,235,.22);
+}
+.plan-badge{
+  align-self:flex-start;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  padding:3px 9px;border-radius:99px;background:#f1f5f9;color:#475569;margin-bottom:12px;
+}
+.plan-card.popular .plan-badge{background:#2563eb;color:#fff}
+.plan-card h3{font-size:17px;font-weight:700;color:#0f172a}
+.plan-price{display:flex;align-items:baseline;gap:6px;margin:10px 0 4px}
+.plan-price strong{font-size:32px;font-weight:700;color:#0f172a;letter-spacing:-.02em}
+.plan-price span{font-size:13px;color:var(--ui-muted)}
+.plan-sub{font-size:12px;color:#64748b;margin-bottom:14px}
+.plan-list{
+  list-style:none;display:flex;flex-direction:column;gap:8px;
+  margin-bottom:20px;flex:1;font-size:12.8px;color:#334155;
+}
+.plan-list li{display:flex;align-items:flex-start;gap:7px}
+.plan-list li::before{content:'✓';color:#059669;font-weight:700}
+.plan-pay-btn{
+  width:100%;padding:11px 14px;border:0;border-radius:10px;
+  font-size:13.5px;font-weight:700;cursor:pointer;
+  background:#0f172a;color:#fff;transition:background .15s;
+}
+.plan-pay-btn:hover{background:#1e293b}
+.plan-card.popular .plan-pay-btn{background:#2563eb}
+.plan-card.popular .plan-pay-btn:hover{background:#1d4ed8}
+.plan-pay-btn:disabled{opacity:.6;cursor:wait}
+@media (max-width:1080px){
+  .plans-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .login-shell{grid-template-columns:1fr}
+  .login-hero{padding:24px}
+  .login-panel{padding:26px 22px}
+  .plans-grid{grid-template-columns:1fr}
+}
+
+/* =========================================================
+   STUDIO TOPBAR
+========================================================= */
+.studio{display:flex;flex-direction:column;height:100vh}
+.topbar{
+  height:var(--topbar-h);
+  flex-shrink:0;
+  background:#0f172a;
+  color:#fff;
+  padding:0 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid #1e293b;
+  z-index:20;
+  overflow:hidden;
+}
+.top-left,.top-mid,.top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.app-brand{display:flex;align-items:center;gap:9px;flex-shrink:0;white-space:nowrap}
+.app-brand-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,#f59e0b,#b5650f);
+  display:grid;place-items:center;flex-shrink:0;
+}
+.app-brand-name{font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}
+.app-brand-sub{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+@media (max-width:1380px){.app-brand-sub{display:none}}
+
+.user-pill{
+  display:flex;align-items:center;gap:7px;
+  background:#1e293b;border:1px solid #334155;
+  padding:4px 6px 4px 10px;border-radius:99px;font-size:11.5px;color:#e2e8f0;
+  white-space:nowrap;
+}
+.user-pill .email-txt{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-dot{width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0}
+.user-pill button{
+  border:0;background:#334155;color:#f8fafc;font-size:11px;font-weight:600;
+  padding:3px 8px;border-radius:99px;cursor:pointer;
+}
+.user-pill button:hover{background:#475569}
+.plan-pill-btn{
+  border:1px solid rgba(59,130,246,.45);
+  background:rgba(37,99,235,.2);
+  color:#93c5fd;
+  font-size:11.5px;
+  font-weight:600;
+  padding:5px 10px;
+  border-radius:99px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.plan-pill-btn:hover{background:rgba(37,99,235,.32);color:#fff}
+
+/* Topbar Mode Tabs (Quotation Builder vs Edit PDF) */
+.mode-tabs{
+  display:flex;align-items:center;gap:3px;
+  background:#1e293b;border:1px solid #334155;
+  padding:3px;border-radius:9px;flex-shrink:0;
+}
+.mtab{
+  border:0;background:transparent;color:#94a3b8;
+  font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.mtab:hover{color:#f8fafc;background:rgba(255,255,255,.07)}
+.mtab.active{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.38);
+}
+.top-right-group{display:flex;align-items:center;gap:7px;flex-shrink:0}
+
+.status-pill{
+  font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:99px;
+  background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.3);
+  white-space:nowrap;
+}
+.status-pill.warn{background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+.status-pill.err{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+.zoom-group{
+  display:flex;align-items:center;background:#1e293b;border:1px solid #334155;border-radius:8px;overflow:hidden;
+}
+.zoom-group button{
+  border:0;background:transparent;color:#e2e8f0;font-size:12px;font-weight:600;
+  padding:6px 9px;cursor:pointer;
+}
+.zoom-group button:hover{background:#334155}
+.zoom-group span{font-size:11.5px;color:#cbd5e1;min-width:44px;text-align:center}
+
+.tb-btn{
+  border:1px solid #334155;background:#1e293b;color:#f8fafc;
+  font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.tb-btn:hover{background:#334155}
+.tb-btn.primary{
+  background:linear-gradient(135deg,#d97706,#b5650f);
+  border-color:#d97706;color:#fff;
+  box-shadow:0 2px 10px rgba(217,119,6,.35);
+}
+.tb-btn.primary:hover{background:linear-gradient(135deg,#b45309,#92400e)}
+.tb-btn.pay{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  border-color:#2563eb;color:#fff;
+  box-shadow:0 2px 10px rgba(37,99,235,.32);
+}
+.tb-btn.pay:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+.tb-btn:disabled{opacity:.6;cursor:wait}
+.mobile-toggle{display:none}
+@media (max-width:1420px){
+  .topbar{padding:0 10px;gap:6px}
+  .top-left,.top-mid,.top-right,.top-right-group{gap:5px}
+  .app-brand{gap:7px}
+  .app-brand-icon{width:30px;height:30px;border-radius:8px}
+  .app-brand-name{font-size:13px}
+  .mtab{padding:4px 8px;font-size:11.5px;gap:4px}
+  .user-pill{padding:3px 5px 3px 8px;gap:5px;font-size:11px}
+  .user-pill .email-txt{max-width:72px}
+  .plan-pill-btn{padding:4px 8px;font-size:11px}
+  .status-pill{font-size:10.8px;padding:4px 8px}
+  .zoom-group button{padding:5px 7px;font-size:11.5px}
+  .zoom-group span{min-width:34px;font-size:11px}
+  .tb-btn{padding:6px 9px;font-size:11.5px;gap:4px}
+}
+
+/* =========================================================
+   WORKSPACE: LEFT SIDEBAR + RIGHT PREVIEW STAGE
+========================================================= */
+.workspace{
+  display:flex;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--ui-surface);
+  border-right:1px solid var(--ui-border);
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  z-index:10;
+}
+.sidebar-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+  padding:10px 12px;
+  background:var(--ui-surface-2);
+  border-bottom:1px solid var(--ui-border);
+  flex-shrink:0;
+}
+.stab{
+  border:0;
+  background:transparent;
+  color:var(--ui-muted);
+  font-size:12.5px;
+  font-weight:600;
+  padding:8px 6px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.stab:hover{color:var(--ui-text);background:#e2e8f066}
+.stab.active{
+  background:#fff;
+  color:var(--ui-primary);
+  box-shadow:0 1px 4px rgba(15,23,42,.08);
+  border:1px solid var(--ui-border);
+}
+.sidebar-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+  padding:14px 12px 28px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.sidebar-scroll > *{flex-shrink:0}
+
+/* Quick Guide Card on Left Side */
+.quick-guide{
+  background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 100%);
+  border:1px solid #bfdbfe;
+  border-radius:12px;
+  padding:11px 13px;
+}
+.qg-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;user-select:none;
+}
+.qg-title{font-size:12.5px;font-weight:700;color:#1e3a8a;display:flex;align-items:center;gap:6px}
+.qg-toggle{
+  border:0;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:99px;cursor:pointer;
+}
+.qg-list{
+  margin-top:9px;
+  padding-left:16px;
+  font-size:11.8px;
+  line-height:1.5;
+  color:#334155;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.qg-list strong{color:#0f172a}
+
+/* Quick Active Template Bar in Edit Tab */
+.tpl-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#f8fafc;border:1px solid var(--ui-border);border-radius:10px;padding:9px 12px;
+}
+.tpl-strip-info{display:flex;align-items:center;gap:9px}
+.tpl-dot{width:16px;height:16px;border-radius:5px;background:var(--accent);flex-shrink:0}
+.tpl-strip-label{font-size:11px;color:var(--ui-muted);line-height:1.1}
+.tpl-strip-name{font-size:12.5px;font-weight:700;color:var(--ui-text)}
+.tpl-strip select{
+  padding:5px 8px;border:1px solid var(--ui-border-strong);border-radius:7px;
+  font-size:12px;font-weight:600;background:#fff;color:var(--ui-text);cursor:pointer;
+}
+
+/* Form Accordion Cards */
+.ecard{
+  border:1px solid var(--ui-border);
+  border-radius:12px;
+  background:#fff;
+  overflow:hidden;
+}
+.ecard summary{
+  padding:11px 13px;
+  font-size:12.8px;
+  font-weight:700;
+  color:var(--ui-text);
+  background:var(--ui-surface-2);
+  cursor:pointer;
+  list-style:none;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid transparent;
+}
+.ecard[open] summary{border-bottom-color:var(--ui-border)}
+.ecard summary::after{content:'▾';color:var(--ui-muted);font-size:12px}
+.ecard[open] summary::after{content:'▴'}
+.ecard-badge{
+  font-size:11px;font-weight:600;background:#e2e8f0;color:#334155;
+  padding:1px 7px;border-radius:99px;margin-left:auto;margin-right:8px;
+}
+.ecard-body{padding:12px 13px;display:flex;flex-direction:column;gap:10px}
+
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1 / -1}
+.fg label{font-size:11.2px;font-weight:600;color:#475569;display:flex;justify-content:space-between;align-items:center}
+.fg input,.fg textarea,.fg select{
+  width:100%;
+  padding:7.5px 10px;
+  border:1px solid var(--ui-border-strong);
+  border-radius:8px;
+  font-size:12.5px;
+  color:var(--ui-text);
+  background:#fff;
+  transition:border-color .15s,box-shadow .15s;
+}
+.fg textarea{resize:vertical;min-height:54px;line-height:1.38}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  outline:none;border-color:var(--ui-primary);box-shadow:0 0 0 3px rgba(37,99,235,.12);
+}
+
+.mini-btn{
+  border:1px solid var(--ui-border-strong);background:#fff;color:#334155;
+  font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;cursor:pointer;
+}
+.mini-btn:hover{background:#f1f5f9}
+.mini-btn.danger{color:var(--ui-danger);border-color:#fecaca}
+.mini-btn.danger:hover{background:var(--ui-danger-soft)}
+
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 10px;background:#f8fafc;border:1px solid var(--ui-border);border-radius:8px;
+  font-size:12px;font-weight:600;color:#334155;
+}
+.toggle-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--ui-primary);cursor:pointer}
+
+/* Sidebar Item & Term Rows */
+.row-card{
+  border:1px solid var(--ui-border);
+  border-radius:10px;
+  padding:10px;
+  background:#fcfdff;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.row-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.row-num{
+  font-size:11px;font-weight:700;color:var(--ui-primary);
+  background:var(--ui-primary-soft);padding:2px 8px;border-radius:99px;
+}
+.row-amt{font-size:11.5px;font-weight:700;color:#0f172a;margin-left:auto}
+.row-actions{display:flex;gap:4px}
+.icon-btn{
+  width:24px;height:24px;border:1px solid var(--ui-border);background:#fff;
+  color:#475569;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;
+  display:grid;place-items:center;
+}
+.icon-btn:hover{background:#f1f5f9;color:#0f172a}
+.icon-btn.del-row:hover{background:var(--ui-danger-soft);color:var(--ui-danger);border-color:#fecaca}
+.add-row-btn{
+  width:100%;padding:9px;border:1.5px dashed #93c5fd;border-radius:9px;
+  background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:600;cursor:pointer;
+  transition:background .15s;
+}
+.add-row-btn:hover{background:#dbeafe}
+
+/* Templates Tab */
+.sec-heading{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ui-muted);margin-bottom:2px}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl-card{
+  border:2px solid var(--ui-border);
+  border-radius:12px;
+  padding:9px;
+  background:#fff;
+  cursor:pointer;
+  text-align:left;
+  transition:all .15s;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  position:relative;
+}
+.tpl-card:hover{border-color:#94a3b8;transform:translateY(-1px)}
+.tpl-card.active{border-color:var(--ui-primary);background:#f8fbff;box-shadow:0 4px 14px rgba(37,99,235,.14)}
+.tpl-thumb{
+  height:76px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;
+  padding:7px;display:flex;flex-direction:column;gap:4px;overflow:hidden;position:relative;
+}
+.tpl-thumb-bar{height:8px;border-radius:3px}
+.tpl-thumb-lines{display:flex;gap:4px;align-items:center}
+.tpl-thumb-lines span{height:4px;border-radius:2px;background:#cbd5e1;flex:1}
+.tpl-thumb-tbl{margin-top:auto;border:1px solid #e2e8f0;height:28px;border-radius:3px;display:flex;flex-direction:column;justify-content:space-evenly;padding:2px 4px}
+.tpl-thumb-tbl i{display:block;height:3px;background:#e2e8f0;border-radius:2px}
+.tpl-name{font-size:12.5px;font-weight:700;color:#0f172a}
+.tpl-desc{font-size:11px;color:var(--ui-muted);line-height:1.3}
+.tpl-active-tag{
+  position:absolute;top:7px;right:7px;font-size:10px;font-weight:700;
+  background:var(--ui-primary);color:#fff;padding:2px 6px;border-radius:99px;
+}
+
+.swatch-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swatch{
+  width:28px;height:28px;border-radius:8px;border:2px solid #fff;
+  box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;transition:transform .12s;
+}
+.swatch:hover{transform:scale(1.08)}
+.swatch.active{box-shadow:0 0 0 2px #0f172a}
+.color-picker-wrap{
+  display:flex;align-items:center;gap:6px;margin-left:auto;font-size:11.5px;color:var(--ui-muted);font-weight:600;
+}
+.color-picker-wrap input[type="color"]{
+  width:30px;height:28px;border:1px solid var(--ui-border-strong);border-radius:7px;padding:2px;background:#fff;cursor:pointer;
+}
+
+.logo-box{
+  border:1px solid var(--ui-border);border-radius:10px;padding:10px;background:#f8fafc;
+  display:flex;flex-direction:column;gap:9px;
+}
+.logo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.file-lbl{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;
+  border-radius:8px;background:var(--ui-primary);color:#fff;font-size:12px;font-weight:600;cursor:pointer;
+}
+.file-lbl:hover{background:var(--ui-primary-hover)}
+
+/* Full Guide Tab */
+.guide-card{
+  border:1px solid var(--ui-border);border-radius:12px;padding:13px 14px;background:#fff;
+  display:flex;flex-direction:column;gap:7px;
+}
+.guide-card h3{font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px}
+.guide-card p,.guide-card li{font-size:12px;color:#475569;line-height:1.55}
+.guide-card ul,.guide-card ol{padding-left:17px;display:flex;flex-direction:column;gap:4px}
+.kbd{
+  display:inline-block;padding:1px 5px;font-size:10.5px;font-weight:600;
+  background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;color:#0f172a;
+}
+
+/* =========================================================
+   RIGHT PREVIEW STAGE & A4 PAGES
+========================================================= */
+.stage{
+  flex:1;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  padding:22px 24px 64px;
+  background:
+    radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 22px 22px,
+    #e2e8f0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+.stage > *{flex-shrink:0}
+.stage-banner{
+  width:100%;max-width:794px;
+  padding:9px 14px;border-radius:10px;
+  font-size:12.5px;font-weight:600;
+  background:#fffbeb;color:#92400e;border:1px solid #fcd34d;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.stage-banner.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.stage-banner:empty{display:none}
+
+#scaleBox{position:relative;flex-shrink:0}
+#pages{width:794px;transform-origin:top left}
+
+.page{
+  width:794px;
+  height:1122px;
+  background:#fff;
+  padding:18px 40px;
+  margin-bottom:20px;
+  overflow:hidden;
+  position:relative;
+  font-family:'Poppins','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif;
+  font-size:12.5px;
+  line-height:1.32;
+  color:#111827;
+  box-shadow:0 14px 36px -8px rgba(15,23,42,.22), 0 0 0 1px rgba(15,23,42,.05);
+}
+.page:last-child{margin-bottom:0}
+
+[contenteditable]{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;min-width:24px;border-radius:3px}
+body:not(.exporting) [contenteditable]:hover{background:#fff8db;box-shadow:0 0 0 2px #fde68a}
+body:not(.exporting) [contenteditable]:focus{background:#fef08a80;box-shadow:0 0 0 2px #f59e0b}
+body:not(.exporting) [contenteditable]:empty::before{
+  content:attr(data-placeholder);
+  color:#94a3b8;
+  font-family:'Inter','Poppins',Arial,sans-serif;
+  font-size:11.5px;
+  font-weight:400;
+  font-style:italic;
+  letter-spacing:0;
+}
+body.exporting [contenteditable]:empty::before{content:""}
+
+/* Base Quotation Structural Elements */
+.om{text-align:center;color:#c8511b;font:700 13.5px "Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;margin-bottom:2px}
+.om svg{display:inline-block;vertical-align:middle}
+header.q-header{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  border-bottom:3px solid var(--accent);padding:4px 0 9px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo-slot{width:58px;height:58px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-slot img{max-width:58px;max-height:58px;object-fit:contain;border-radius:6px}
+.brand h1{font:700 24px/1.12 'Poppins',Arial,sans-serif;color:var(--accent);max-width:310px}
+.addr{text-align:right;font-size:11.8px;max-width:345px;color:#334155;line-height:1.36}
+.ft{
+  text-align:center;font:400 25px 'Anton',Impact,sans-serif;
+  color:var(--accent);margin:8px 0 6px;letter-spacing:.8px;
+}
+.meta{display:flex;justify-content:space-between;gap:20px;margin-bottom:10px;font-size:12.8px}
+.meta .to{max-width:445px}
+.to-lbl{font-size:11.5px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.cust{font-weight:700;font-size:13.5px;color:#0f172a;margin:1px 0}
+.qn{text-align:right}
+.qn > div{display:flex;justify-content:flex-end;gap:5px;margin-bottom:2px}
+.qn-lbl{color:#475569;font-weight:600}
+
+table.q-table{width:100%;border-collapse:collapse}
+.items{table-layout:fixed}
+.items th,.items td{border:1px solid #1e293b;padding:4.5px 7px;vertical-align:middle}
+.items th{color:var(--accent);font-size:12px;font-weight:700;background:#fff}
+.c{text-align:center}.r{text-align:right}
+.name{font-weight:600;font-size:12.2px;line-height:1.22;color:#0f172a}
+.desc{font-size:10.5px;color:#596275;line-height:1.22;margin-top:1px}
+body.exporting .desc:empty{display:none}
+.tot td{text-align:right;font-size:12px;font-weight:500}
+.grand td{text-align:right;font-weight:700;font-size:13.5px;color:#0f172a}
+.del{
+  margin-right:4px;border:0;background:none;color:#dc2626;cursor:pointer;
+  font-size:13px;font-weight:700;padding:0 2px;vertical-align:middle;
+}
+body.exporting .del{display:none}
+#gstRate{display:inline-block;min-width:8px}
+
+.words{margin-top:8px;font-size:11.5px;color:#1e293b}
+.paid-banner{
+  margin-top:7px;
+  padding:6px 10px;
+  border:1.5px solid #059669;
+  background:#ecfdf5;
+  color:#065f46;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.paid-tag{
+  background:#059669;
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:4px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.pay-status-box{
+  padding:9px 11px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.45;
+  background:#f8fafc;
+  border:1px solid var(--ui-border);
+  color:#334155;
+}
+.pay-status-box.paid{
+  background:#ecfdf5;
+  border-color:#a7f3d0;
+  color:#065f46;
+}
+.pay-action-btn{
+  width:100%;
+  padding:10px 14px;
+  border:0;
+  border-radius:9px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+.pay-action-btn:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+.pay-action-btn:disabled{opacity:.6;cursor:wait}
+.stage-toast{
+  width:100%;max-width:794px;
+  padding:10px 14px;border-radius:10px;
+  font-size:12.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+.stage-toast.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.stage-toast.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.stage-toast button{border:0;background:transparent;font-weight:700;cursor:pointer;color:inherit;font-size:14px}
+.low{display:flex;gap:20px;margin-top:12px;align-items:flex-start}
+.low h2,.terms-page h2{color:var(--accent);font-size:14px;margin-bottom:6px;font-weight:700}
+.bank{flex:1}
+.bank td{color:#475569;font-size:11.3px;padding:1.5px 0;vertical-align:top}
+.bank td:first-child{width:108px;font-weight:600;color:#334155}
+.sign{width:245px;text-align:center}
+.sign .for{color:var(--accent);font-weight:700;font-size:13.5px;margin-top:6px}
+.sign .line{border-top:1px solid #64748b;margin-top:66px;padding-top:4px;font-weight:600;color:#334155}
+
+.terms-page{padding-top:46px}
+.terms-page h2{font-size:18px;margin-bottom:14px;letter-spacing:.3px}
+.terms td{padding:7px 5px;vertical-align:top;font-size:12.8px;line-height:1.4}
+.terms td:nth-child(1){width:44px;text-align:center;color:#475569;font-weight:600}
+.terms td:nth-child(2){width:165px;font-weight:700;color:#0f172a}
+.terms .del{margin-right:3px}
+#page2 .low{margin:0 0 26px}
+
+/* =========================================================
+   6 DISTINCT PROFESSIONAL QUOTATION TEMPLATES
+========================================================= */
+
+/* 1. CLASSIC HERITAGE (Default Ganraj Traditional) */
+[data-template="classic"] .items th{background:var(--accent-soft)}
+[data-template="classic"] .grand td{background:var(--accent-soft);color:var(--accent-dark)}
+
+/* 2. EXECUTIVE CORPORATE */
+[data-template="corporate"] .page{
+  font-family:'Inter','Poppins',sans-serif;
+  padding:22px 42px;
+  border-top:9px solid var(--accent);
+}
+[data-template="corporate"] .om{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:12px;margin-bottom:6px;color:var(--accent);
+}
+[data-template="corporate"] .om svg{width:24px;height:24px;stroke:var(--accent)}
+[data-template="corporate"] header.q-header{
+  border-bottom:2px solid #e2e8f0;padding:2px 0 12px;margin-bottom:10px;
+}
+[data-template="corporate"] .brand h1{font-family:'Inter',sans-serif;font-size:22px;letter-spacing:-.02em}
+[data-template="corporate"] .ft{
+  display:inline-block;font-family:'Inter',sans-serif;font-weight:700;font-size:12.5px;
+  letter-spacing:.14em;text-transform:uppercase;
+  background:var(--accent);color:#fff;padding:5px 14px;border-radius:99px;margin:2px 0 12px;
+}
+[data-template="corporate"] .meta{
+  background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;margin-bottom:12px;
+}
+[data-template="corporate"] .items th{
+  background:var(--accent);color:#fff;border:1px solid var(--accent);padding:7px 8px;
+}
+[data-template="corporate"] .items td{
+  border:0;border-bottom:1px solid #e2e8f0;padding:5.5px 8px;
+}
+[data-template="corporate"] #itemBody tr:nth-child(even){background:#f8fafc}
+[data-template="corporate"] .tot td{border-bottom:1px solid #e2e8f0;background:#fff}
+[data-template="corporate"] .grand td{
+  background:var(--accent-soft);color:var(--accent-dark);border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:7px 8px;
+}
+[data-template="corporate"] .words{
+  background:#f8fafc;border-left:3px solid var(--accent);padding:6px 10px;border-radius:0 6px 6px 0;margin-top:10px;
+}
+[data-template="corporate"] .bank{
+  background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;
+}
+[data-template="corporate"] .sign{
+  border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff;
+}
+[data-template="corporate"] .sign .line{margin-top:52px}
+[data-template="corporate"] .terms-page h2{
+  border-bottom:2px solid var(--accent);padding-bottom:8px;
+}
+[data-template="corporate"] .terms tr{border-bottom:1px solid #f1f5f9}
+
+/* 3. MINIMALIST STUDIO */
+[data-template="minimal"] .page{
+  font-family:'Inter',sans-serif;padding:28px 46px;color:#1e293b;
+}
+[data-template="minimal"] .om{
+  display:flex;align-items:center;justify-content:flex-start;gap:7px;
+  font-size:11.5px;color:#64748b;margin-bottom:8px;
+}
+[data-template="minimal"] .om svg{width:20px;height:20px;stroke:#64748b}
+[data-template="minimal"] header.q-header{
+  border-bottom:1px solid #cbd5e1;padding:0 0 14px;margin-bottom:12px;
+}
+[data-template="minimal"] .brand h1{font-family:'Inter',sans-serif;font-weight:700;font-size:21px;color:#0f172a;letter-spacing:-.02em}
+[data-template="minimal"] .ft{
+  text-align:left;font-family:'Inter',sans-serif;font-weight:700;font-size:11px;
+  letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin:2px 0 8px;
+}
+[data-template="minimal"] .meta{
+  padding-bottom:12px;border-bottom:1px solid #e2e8f0;margin-bottom:12px;
+}
+[data-template="minimal"] .items th{
+  border:0;border-bottom:2px solid var(--accent);background:transparent;
+  color:#0f172a;text-transform:uppercase;font-size:10.8px;letter-spacing:.06em;padding:6px 6px;
+}
+[data-template="minimal"] .items td{
+  border:0;border-bottom:1px solid #f1f5f9;padding:5.5px 6px;
+}
+[data-template="minimal"] .tot td{border-bottom:1px solid #f1f5f9;color:#475569}
+[data-template="minimal"] .grand td{
+  border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);
+  color:var(--accent-dark);padding:7px 6px;
+}
+[data-template="minimal"] .words{color:#475569;margin-top:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
+[data-template="minimal"] .low h2,[data-template="minimal"] .terms-page h2{
+  text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#0f172a;border-bottom:1px solid #cbd5e1;padding-bottom:5px;
+}
+[data-template="minimal"] .terms-page h2{font-size:14px;margin-bottom:14px}
+[data-template="minimal"] .terms td{border-bottom:1px solid #f1f5f9;padding:8px 5px}
+
+/* 4. INDUSTRIAL PRO */
+[data-template="industrial"] .page{
+  font-family:'Poppins',sans-serif;padding:0 36px 20px;
+}
+[data-template="industrial"] .om{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#0f172a;color:#fbbf24;padding:6px 12px;margin:0 -36px 0;font-size:12px;
+}
+[data-template="industrial"] .om svg{width:22px;height:22px;stroke:#fbbf24}
+[data-template="industrial"] header.q-header{
+  background:#1e293b;color:#fff;margin:0 -36px;padding:14px 36px;
+  border-bottom:5px solid var(--accent);
+}
+[data-template="industrial"] .brand h1{color:#fff;font-size:23px}
+[data-template="industrial"] .addr{color:#cbd5e1}
+[data-template="industrial"] .ft{
+  background:var(--accent);color:#fff;font-family:'Anton',sans-serif;font-size:20px;
+  letter-spacing:1.4px;padding:4px 16px;margin:10px 0;border-radius:4px;
+}
+[data-template="industrial"] .meta{
+  border:1.5px solid #334155;padding:8px 12px;border-radius:4px;margin-bottom:10px;background:#f8fafc;
+}
+[data-template="industrial"] .items th{
+  background:#1e293b;color:#fff;border:1px solid #1e293b;font-size:11.8px;padding:6px 7px;
+}
+[data-template="industrial"] .items td{border:1px solid #cbd5e1;padding:4.5px 7px}
+[data-template="industrial"] #itemBody tr:nth-child(even){background:#f8fafc}
+[data-template="industrial"] .grand td{background:var(--accent);color:#fff;border-color:var(--accent);padding:6px 7px}
+[data-template="industrial"] .low h2,[data-template="industrial"] .terms-page h2{
+  background:#1e293b;color:#fff;padding:5px 10px;border-left:4px solid var(--accent);font-size:13px;
+}
+[data-template="industrial"] .terms-page{padding:36px 36px 24px}
+[data-template="industrial"] .terms-page h2{font-size:16px;margin-bottom:14px}
+[data-template="industrial"] .terms td{border-bottom:1px solid #e2e8f0}
+
+/* 5. ROYAL EMERALD */
+[data-template="emerald"] .page{
+  font-family:'Poppins',sans-serif;padding:22px 42px;
+}
+[data-template="emerald"] .om{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  color:var(--accent);font-size:12.5px;margin-bottom:4px;
+}
+[data-template="emerald"] .om svg{width:24px;height:24px;stroke:var(--accent)}
+[data-template="emerald"] header.q-header{
+  border-left:6px solid var(--accent);border-bottom:1.5px solid var(--accent-mid);
+  padding:6px 0 10px 14px;background:linear-gradient(90deg,var(--accent-soft),transparent 65%);
+}
+[data-template="emerald"] .brand h1{
+  font-family:'Playfair Display',Georgia,serif;font-size:25px;color:var(--accent-dark);
+}
+[data-template="emerald"] .ft{
+  font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;
+  letter-spacing:.08em;color:var(--accent-dark);margin:8px 0 8px;
+}
+[data-template="emerald"] .meta{gap:14px}
+[data-template="emerald"] .meta .to,[data-template="emerald"] .meta .qn{
+  border:1px solid var(--accent-mid);background:var(--accent-soft);
+  border-radius:8px;padding:8px 12px;
+}
+[data-template="emerald"] .meta .to{flex:1.3}
+[data-template="emerald"] .meta .qn{flex:.9}
+[data-template="emerald"] .items th{
+  background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--accent-mid);padding:6px 7px;
+}
+[data-template="emerald"] .items td{border:1px solid #cbd5e1;padding:4.5px 7px}
+[data-template="emerald"] .grand td{
+  background:var(--accent-soft);color:var(--accent-dark);
+  border-top:2px solid var(--accent);border-bottom:3px double var(--accent);
+}
+[data-template="emerald"] .sign{
+  border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;background:var(--accent-soft);
+}
+[data-template="emerald"] .sign .line{margin-top:54px}
+[data-template="emerald"] .terms-page h2{
+  font-family:'Playfair Display',Georgia,serif;font-size:20px;
+  border-bottom:2px solid var(--accent);padding-bottom:6px;
+}
+
+/* 6. GST TAX PRO */
+[data-template="gstpro"] .page{
+  font-family:'Inter','Poppins',sans-serif;padding:24px 36px;
+}
+[data-template="gstpro"] .page::before{
+  content:'';position:absolute;inset:14px;border:1.5px solid #475569;pointer-events:none;
+}
+[data-template="gstpro"] .om{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:11.5px;color:var(--accent);margin-bottom:3px;
+}
+[data-template="gstpro"] .om svg{width:20px;height:20px;stroke:var(--accent)}
+[data-template="gstpro"] header.q-header{
+  border:1px solid #94a3b8;background:#f8fafc;padding:8px 12px;margin-bottom:0;
+}
+[data-template="gstpro"] .brand h1{font-family:'Inter',sans-serif;font-size:21px}
+[data-template="gstpro"] .ft{
+  background:var(--accent);color:#fff;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:.14em;padding:5px 10px;margin:0 0 8px;border:1px solid var(--accent);
+}
+[data-template="gstpro"] .meta{
+  border:1px solid #94a3b8;padding:8px 12px;margin-bottom:8px;background:#fff;
+}
+[data-template="gstpro"] .items th{
+  background:var(--accent-soft);color:var(--accent-dark);border:1px solid #64748b;padding:5.5px 7px;
+}
+[data-template="gstpro"] .items td{border:1px solid #64748b;padding:4.2px 7px}
+[data-template="gstpro"] .grand td{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-template="gstpro"] .words{
+  border:1px solid #94a3b8;background:var(--accent-soft);padding:6px 10px;margin-top:8px;
+}
+[data-template="gstpro"] .low{
+  border:1px solid #94a3b8;padding:9px 12px;margin-top:10px;background:#fff;
+}
+[data-template="gstpro"] .terms-page{padding:38px 36px}
+[data-template="gstpro"] .terms-page h2{
+  background:var(--accent-soft);border-left:4px solid var(--accent);padding:6px 10px;font-size:15px;
+}
+[data-template="gstpro"] .terms td{border-bottom:1px solid #cbd5e1}
+
+/* =========================================================
+   RESPONSIVE & PRINT
+========================================================= */
+@media (max-width:1020px){
+  .mobile-toggle{display:inline-flex}
+  .sidebar{
+    position:fixed;top:var(--topbar-h);left:0;bottom:0;
+    width:min(92vw,400px);transform:translateX(-105%);transition:transform .22s ease;
+    box-shadow:12px 0 32px rgba(0,0,0,.22);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .app-brand-sub,.user-pill span.email-txt,.top-mid{display:none}
+  .mtab{padding:5px 8px;font-size:11.5px}
+}
+
+/* =========================================================
+   EDIT PDF WORKSPACE
+========================================================= */
+.pdf-side-head{
+  padding:12px 14px;
+  background:var(--ui-surface-2);
+  border-bottom:1px solid var(--ui-border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-shrink:0;
+}
+.pdf-side-title{font-size:13.5px;font-weight:700;color:var(--ui-text)}
+.pdf-side-meta{
+  font-size:11px;font-weight:600;color:var(--ui-muted);
+  background:#e2e8f0;padding:2px 8px;border-radius:99px;white-space:nowrap;
+  max-width:155px;overflow:hidden;text-overflow:ellipsis;
+}
+.pdf-side-meta.loaded{background:#dbeafe;color:#1d4ed8}
+
+.pdf-dropzone{
+  border:2px dashed #93c5fd;border-radius:11px;
+  background:linear-gradient(135deg,#f8fbff 0%,#eff6ff 100%);
+  padding:15px 12px;text-align:center;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.pdf-dropzone:hover,.pdf-dropzone.dragover{
+  border-color:#2563eb;background:#dbeafe;
+}
+.pdf-dropzone-icon{font-size:22px;line-height:1}
+.pdf-dropzone-title{font-size:12.5px;font-weight:700;color:#1e3a8a}
+.pdf-dropzone-sub{font-size:11px;color:#475569;line-height:1.4;word-break:break-word}
+
+.pdf-tool-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pdf-whiteout-btn{
+  border-color:#cbd5e1;background:#f8fafc;color:#0f172a;
+}
+.pdf-whiteout-btn:hover{background:#e2e8f0}
+.pdf-find-box{
+  background:#f8fafc;border:1px solid var(--ui-border);
+  border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px;
+}
+.pdf-find-actions{display:flex;gap:7px;align-items:center}
+.pdf-filter-bar{display:grid;grid-template-columns:110px 1fr;gap:7px;align-items:center}
+.pdf-blocks-list,.pdf-add-list{display:flex;flex-direction:column;gap:8px}
+.pdf-empty-note{
+  font-size:11.8px;color:#64748b;background:#f8fafc;
+  border:1px dashed #cbd5e1;border-radius:9px;padding:10px 11px;line-height:1.45;
+}
+
+.pdf-card{
+  border:1px solid var(--ui-border);border-radius:10px;padding:9px;
+  background:#fcfdff;display:flex;flex-direction:column;gap:7px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.pdf-card.selected{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.pdf-card.edited{border-left:3px solid #f59e0b}
+.pdf-card.deleted{border-left:3px solid #ef4444;background:#fef2f2}
+.pdf-card-head{display:flex;align-items:center;gap:6px}
+.pdf-badge{
+  font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;
+  background:#e2e8f0;color:#334155;
+}
+.pdf-badge.mod{background:#fef3c7;color:#92400e}
+.pdf-badge.del{background:#fee2e2;color:#b91c1c}
+.pdf-badge.add{background:#dbeafe;color:#1d4ed8}
+.pdf-card textarea{
+  width:100%;min-height:42px;padding:6px 8px;resize:vertical;
+  border:1px solid var(--ui-border-strong);border-radius:7px;
+  font-size:12.2px;line-height:1.35;color:#0f172a;background:#fff;
+}
+.pdf-card textarea:focus{outline:none;border-color:var(--ui-primary)}
+.pdf-style-row{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:11px;color:#475569;
+}
+.pdf-style-row input[type="number"]{
+  width:54px;padding:3px 6px;border:1px solid var(--ui-border-strong);border-radius:6px;font-size:11.5px;
+}
+.pdf-style-row input[type="color"]{
+  width:26px;height:24px;padding:1px;border:1px solid var(--ui-border-strong);
+  border-radius:5px;background:#fff;cursor:pointer;
+}
+.pdf-chk{display:inline-flex;align-items:center;gap:4px;font-weight:600;cursor:pointer;user-select:none}
+.pdf-chk input{width:14px;height:14px;accent-color:var(--ui-primary)}
+
+/* PDF Stage */
+.pdf-stage-msg{
+  width:100%;max-width:860px;margin:0 auto 14px;
+  padding:10px 14px;border-radius:10px;
+  font-size:12.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#dcfce7;border:1px solid #86efac;color:#166534;
+}
+.pdf-stage-msg.err{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.pdf-stage-msg button{
+  border:0;background:transparent;color:inherit;font-size:14px;font-weight:700;cursor:pointer;
+}
+.pdf-empty-state{
+  margin:32px auto;max-width:500px;width:100%;
+  background:#fff;border:1px solid var(--ui-border);border-radius:18px;
+  padding:32px 26px;text-align:center;
+  box-shadow:0 14px 36px rgba(15,23,42,.08);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.pdf-empty-icon{
+  width:60px;height:60px;border-radius:16px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;display:grid;place-items:center;font-size:28px;
+  box-shadow:0 8px 20px rgba(37,99,235,.28);
+}
+.pdf-empty-state h2{font-size:20px;font-weight:800;color:#0f172a}
+.pdf-empty-state p{font-size:13px;color:#475569;line-height:1.55}
+.pdf-empty-features{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:left;margin-top:4px;
+}
+.pdf-empty-feat{
+  background:#f8fafc;border:1px solid var(--ui-border);border-radius:10px;
+  padding:9px 11px;font-size:11.8px;color:#334155;line-height:1.4;
+}
+.pdf-empty-feat strong{display:block;color:#0f172a;margin-bottom:2px}
+
+.pdf-pages-wrap{display:flex;flex-direction:column;align-items:center;gap:22px;padding-bottom:36px}
+.pdf-page-block{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pdf-page-label{
+  font-size:11.5px;font-weight:700;color:#475569;background:rgba(255,255,255,.85);
+  border:1px solid var(--ui-border);padding:2px 10px;border-radius:99px;
+}
+.pdf-page-sizer{
+  position:relative;
+  background:#fff;
+  box-shadow:0 14px 40px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.08);
+  border-radius:3px;
+  overflow:visible;
+}
+.pdf-page-sheet{
+  position:absolute;top:0;left:0;
+  transform-origin:top left;
+  user-select:none;
+}
+.pdf-bg-img{
+  display:block;width:100%;height:100%;pointer-events:none;
+}
+.pdf-overlay-layer{
+  position:absolute;inset:0;overflow:hidden;
+}
+
+/* Editable extracted PDF text item */
+.pdf-text-item{
+  position:absolute;z-index:2;
+}
+.pdf-text-edit{
+  width:100%;min-height:100%;
+  font-family:Arial,'Noto Sans Devanagari','Nirmala UI',Helvetica,sans-serif;
+  line-height:1.14;
+  white-space:pre-wrap;
+  word-break:break-word;
+  outline:none;
+  color:transparent;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:2px;
+  padding:0 2px;
+  cursor:text;
+  transition:border-color .12s;
+}
+.pdf-text-item:hover .pdf-text-edit{
+  border-color:rgba(37,99,235,.55);
+  background:rgba(239,246,255,.22);
+}
+.pdf-text-item.is-selected .pdf-text-edit,
+.pdf-text-edit:focus{
+  color:var(--pdf-fg,#0f172a);
+  background:var(--pdf-bg,#ffffff);
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,.18);
+  z-index:6;
+}
+.pdf-text-item.is-edited .pdf-text-edit{
+  color:var(--pdf-fg,#0f172a);
+  background:var(--pdf-bg,#ffffff);
+  border-color:rgba(217,119,6,.75);
+}
+.pdf-text-item.is-deleted .pdf-text-edit{
+  color:transparent !important;
+  background:var(--pdf-bg,#ffffff) !important;
+  border:1.5px dashed #ef4444 !important;
+  pointer-events:none;
+}
+.pdf-text-item.is-deleted::after{
+  content:'Removed';
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:#b91c1c;
+  background:rgba(254,226,226,.55);
+  pointer-events:none;
+}
+.pdf-item-del{
+  position:absolute;top:-22px;right:-2px;
+  display:none;align-items:center;justify-content:center;
+  height:20px;min-width:20px;padding:0 5px;
+  border:0;border-radius:5px;background:#ef4444;color:#fff;
+  font-size:11px;font-weight:700;cursor:pointer;z-index:12;
+  box-shadow:0 2px 6px rgba(0,0,0,.22);
+}
+.pdf-text-item.is-deleted .pdf-item-del{background:#0f766e;display:inline-flex}
+.pdf-text-item:hover .pdf-item-del,
+.pdf-text-item.is-selected .pdf-item-del,
+.pdf-text-item:focus-within .pdf-item-del{display:inline-flex}
+
+/* User Added Text / Whiteout Box */
+.pdf-add-box{
+  position:absolute;z-index:8;
+  border:1.5px dashed #2563eb;border-radius:4px;
+  min-width:40px;min-height:24px;
+}
+.pdf-add-box.whiteout{
+  background:var(--pdf-box-bg,#ffffff);
+  border-color:#0f766e;
+}
+.pdf-add-box.selected,.pdf-add-box:focus-within{
+  border-style:solid;box-shadow:0 0 0 3px rgba(37,99,235,.2);z-index:10;
+}
+.pdf-add-bar{
+  position:absolute;top:-24px;left:0;
+  display:none;align-items:center;gap:4px;
+  background:#0f172a;color:#fff;padding:2px 6px;border-radius:6px;
+  font-size:11px;font-weight:700;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:14;
+}
+.pdf-add-box:hover .pdf-add-bar,
+.pdf-add-box.selected .pdf-add-bar,
+.pdf-add-box:focus-within .pdf-add-bar{display:inline-flex}
+.pdf-add-drag{cursor:grab;padding:1px 4px;user-select:none}
+.pdf-add-drag:active{cursor:grabbing}
+.pdf-add-del{
+  border:0;background:#ef4444;color:#fff;border-radius:4px;
+  padding:1px 5px;font-size:10.5px;font-weight:700;cursor:pointer;
+}
+.pdf-add-text{
+  width:100%;height:100%;
+  font-family:Arial,'Noto Sans Devanagari','Nirmala UI',Helvetica,sans-serif;line-height:1.18;
+  padding:3px 5px;outline:none;white-space:pre-wrap;word-break:break-word;
+  overflow:hidden;cursor:text;
+}
+.pdf-add-resize{
+  position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;
+  border-radius:3px;background:#2563eb;border:2px solid #fff;
+  cursor:nwse-resize;display:none;
+}
+.pdf-add-box:hover .pdf-add-resize,
+.pdf-add-box.selected .pdf-add-resize,
+.pdf-add-box:focus-within .pdf-add-resize{display:block}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff;overflow:visible !important}
+  .otp-gate,.plan-gate,.topbar,.sidebar,.stage-banner,.stage-toast,.del,.pdf-empty-state,.pdf-add-bar,.pdf-item-del,.pdf-add-resize,.pdf-page-label{display:none !important}
+  .studio,.workspace,.stage{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important;background:#fff !important}
+  #scaleBox{width:794px !important;height:auto !important}
+  #pages{transform:none !important;width:794px !important}
+  .page{margin:0 !important;box-shadow:none !important;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  .desc:empty{display:none !important}
+  [contenteditable]{background:transparent !important;box-shadow:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     ATTRACTIVE SPLIT LOGIN PAGE (EMAIL OTP)
+========================================================= -->
+<div class="otp-gate" id="otpGate" role="dialog" aria-modal="true" aria-labelledby="otpHeading">
+  <div class="login-shell">
+    <div class="login-hero">
+      <div class="hero-brand">
+        <div class="otp-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Quotation Studio Pro</h2>
+          <span>Smart Multi-Template A4 Builder</span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <h1>Craft &amp; Export Professional Quotations Effortlessly</h1>
+        <p>Start from a clean customizable canvas, switch between 6 executive layouts, and export crisp A4 PDFs in seconds.</p>
+        <ul class="hero-features">
+          <li>6 professional quotation templates &amp; custom branding</li>
+          <li>Two-way live editor with instant GST &amp; amount in words</li>
+          <li>7-day persistent login session via Email OTP</li>
+          <li>7-day free trial &amp; flexible plans starting at ₹299</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-panel-head">
+        <h2 id="otpHeading">Sign in to Your Workspace</h2>
+        <p>Enter your email address to receive a 6-digit verification code.</p>
+      </div>
+
+      <div id="otpAlert" class="otp-alert" hidden></div>
+
+      <!-- Step 1: Enter Email -->
+      <form id="otpEmailForm">
+        <div class="otp-field">
+          <label for="otpEmailInput">Work or Personal Email</label>
+          <input class="otp-input" type="email" id="otpEmailInput" placeholder="you@company.com" required autocomplete="email">
+        </div>
+        <button type="submit" class="otp-btn primary" id="sendOtpBtn">Send 6-Digit OTP →</button>
+      </form>
+
+      <!-- Step 2: Enter 6-Digit OTP -->
+      <form id="otpVerifyForm" hidden>
+        <div style="font-size:13px;color:#334155;margin-bottom:8px">
+          Enter the 6-digit OTP sent to <strong id="otpTargetEmail"></strong>
+        </div>
+
+        <div class="otp-digits" id="otpDigits">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 1" autocomplete="one-time-code">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+        </div>
+
+        <div class="otp-meta-row">
+          <span>Expires in <strong id="otpExpiryText">05:00</strong></span>
+          <div style="display:flex;gap:10px">
+            <button type="button" class="link-btn" id="resendOtpBtn">Resend OTP</button>
+            <button type="button" class="link-btn" id="changeEmailBtn">Change Email</button>
+          </div>
+        </div>
+
+        <button type="submit" class="otp-btn primary" id="verifyOtpBtn">Verify &amp; Continue →</button>
+      </form>
+
+      <div class="session-note">
+        <span>🔒</span>
+        <span>Once verified, your login session stays active for <strong>7 days</strong>.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     SUBSCRIPTION PLANS PAYMENT PAGE (/payment)
+========================================================= -->
+<div class="plan-gate" id="planGate" hidden role="dialog" aria-modal="true" aria-labelledby="planHeading">
+  <div class="plan-shell">
+    <div class="plan-topbar">
+      <div class="plan-user-meta">
+        <span class="plan-chip" id="planUserEmailChip">user@example.com</span>
+        <span class="plan-chip green" id="planSessionChip">Session stored for 7 days</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="mini-btn" id="planBackBtn" hidden>← Back to Studio</button>
+        <button type="button" class="mini-btn danger" id="planLogoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="plan-title">
+      <h1 id="planHeading">Choose Your Quotation Studio Plan</h1>
+      <p id="planSubtitle">Start with a 7-Day Free Trial or select a paid plan below to unlock your quotation &amp; PDF workspace.</p>
+    </div>
+
+    <div id="planAlert" class="otp-alert" hidden></div>
+
+    <div class="plans-grid">
+      <div class="plan-card trial" data-plan-card="trial" id="trialPlanCard">
+        <span class="plan-badge">Free Trial · 7 Days</span>
+        <h3>7 Days Free Trial</h3>
+        <div class="plan-price"><strong>₹0</strong><span>/ 7 days</span></div>
+        <div class="plan-sub">Try full features free for 7 days</div>
+        <ul class="plan-list">
+          <li>All 6 quotation templates</li>
+          <li>Upload &amp; edit existing PDFs</li>
+          <li>GST &amp; amount in words auto-calc</li>
+          <li>One-time free trial per account</li>
+        </ul>
+        <button type="button" class="plan-pay-btn" data-select-plan="trial" id="startTrialBtn">Start 7-Day Free Trial →</button>
+      </div>
+
+      <div class="plan-card" data-plan-card="1m">
+        <span class="plan-badge">Monthly · 1 Month</span>
+        <h3>1 Month Plan</h3>
+        <div class="plan-price"><strong>₹299</strong><span>/ 1 month</span></div>
+        <div class="plan-sub">30 days full studio access</div>
+        <ul class="plan-list">
+          <li>All 6 quotation &amp; PDF editor tools</li>
+          <li>Empty customizable A4 builder</li>
+          <li>GST &amp; amount in words auto-calc</li>
+          <li>High-res A4 PDF download</li>
+        </ul>
+        <button type="button" class="plan-pay-btn" data-select-plan="1m">Pay ₹299 &amp; Activate →</button>
+      </div>
+
+      <div class="plan-card popular" data-plan-card="6m">
+        <span class="plan-badge">Most Popular · 6 Months</span>
+        <h3>6 Months Growth</h3>
+        <div class="plan-price"><strong>₹549</strong><span>/ 6 months</span></div>
+        <div class="plan-sub">180 days full studio access</div>
+        <ul class="plan-list">
+          <li>All 6 templates &amp; custom colors</li>
+          <li>Custom company logo upload</li>
+          <li>7-day persistent login sessions</li>
+          <li>Unlimited PDF editing &amp; export</li>
+        </ul>
+        <button type="button" class="plan-pay-btn" data-select-plan="6m">Pay ₹549 &amp; Activate →</button>
+      </div>
+
+      <div class="plan-card" data-plan-card="12m">
+        <span class="plan-badge">Best Value · 12 Months</span>
+        <h3>12 Months Business</h3>
+        <div class="plan-price"><strong>₹899</strong><span>/ 12 months</span></div>
+        <div class="plan-sub">365 days uninterrupted access</div>
+        <ul class="plan-list">
+          <li>Full year unlimited quotations</li>
+          <li>All 6 templates &amp; branding</li>
+          <li>7-day persistent login sessions</li>
+          <li>Priority A4 PDF &amp; edit support</li>
+        </ul>
+        <button type="button" class="plan-pay-btn" data-select-plan="12m">Pay ₹899 &amp; Activate →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MAIN QUOTATION STUDIO
+========================================================= -->
+<div class="studio" id="studioApp" hidden>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="tb-btn mobile-toggle" id="toggleSidebarBtn">☰ Editor</button>
+      <div class="app-brand">
+        <div class="app-brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <div class="app-brand-name">Quotation Studio Pro</div>
+          <div class="app-brand-sub">Multi-Template A4 Quotation Builder</div>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace Mode">
+        <button type="button" class="mtab active" id="modeTabBuilder" data-mode="builder" role="tab" aria-selected="true">📝 Quotation</button>
+        <button type="button" class="mtab" id="modeTabPdf" data-mode="pdf" role="tab" aria-selected="false">📄 Edit PDF</button>
+      </nav>
+
+      <div class="user-pill" title="7-day verified session">
+        <span class="user-dot"></span>
+        <span class="email-txt" id="verifiedEmailLabel">verified@user.com</span>
+        <button type="button" id="lockAppBtn">Logout</button>
+      </div>
+      <span class="plan-pill-btn" id="planBadgeBtn" title="Active subscription plan">★ Active Plan</span>
+    </div>
+
+    <div class="top-mid">
+      <span class="status-pill" id="statusPill">✓ Fits cleanly on 2 pages</span>
+      <span class="status-pill" id="pdfStatusPill" hidden>Upload a PDF to begin</span>
+    </div>
+
+    <div class="top-right">
+      <div class="top-right-group" id="builderTopActions">
+        <div class="zoom-group" title="Preview Zoom">
+          <button type="button" id="zoomOutBtn">−</button>
+          <span id="zoomPct">100%</span>
+          <button type="button" id="zoomInBtn">+</button>
+          <button type="button" id="zoomFitBtn">Fit</button>
+        </div>
+        <button type="button" class="tb-btn" id="resetBtn">Reset</button>
+        <button type="button" class="tb-btn" id="printBtn">🖨 Print</button>
+        <button type="button" class="tb-btn primary" id="downloadBtn">⬇ Download PDF</button>
+      </div>
+      <div class="top-right-group" id="pdfTopActions" hidden>
+        <div class="zoom-group" title="PDF Zoom">
+          <button type="button" id="pdfZoomOutBtn">−</button>
+          <span id="pdfZoomPct">100%</span>
+          <button type="button" id="pdfZoomInBtn">+</button>
+          <button type="button" id="pdfZoomFitBtn">Fit</button>
+        </div>
+        <button type="button" class="tb-btn" id="pdfTopUploadBtn">⬆ Upload PDF</button>
+        <button type="button" class="tb-btn primary" id="pdfDownloadBtn" disabled>⬇ Download Modified PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="builderWorkspace">
+    <!-- LEFT SIDEBAR: GUIDE TEXT + EDIT TEXT + TEMPLATES -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-tabs" role="tablist">
+        <button type="button" class="stab active" data-tab="edit" role="tab" aria-selected="true">✏️ Edit Text</button>
+        <button type="button" class="stab" data-tab="templates" role="tab" aria-selected="false">🎨 Templates</button>
+        <button type="button" class="stab" data-tab="guide" role="tab" aria-selected="false">📖 Guide</button>
+      </div>
+
+      <!-- TAB 1: EDIT TEXT (With visible Guide Box on Left Side) -->
+      <div class="sidebar-scroll" id="tab-edit">
+        <!-- Guide Text Box on Left Side -->
+        <div class="quick-guide">
+          <div class="qg-head" id="qgToggleHead">
+            <span class="qg-title">💡 Quick Guide — How to Edit</span>
+            <button type="button" class="qg-toggle" id="qgToggleBtn">Hide</button>
+          </div>
+          <ol class="qg-list" id="qgList">
+            <li><strong>Two-way Editing:</strong> Edit any field below on the left <em>or</em> click directly on any text on the A4 quotation page.</li>
+            <li><strong>Switch Templates:</strong> Pick a layout below or open the <strong>Templates</strong> tab for 6 designs, accent colors &amp; custom logo upload.</li>
+            <li><strong>Auto Math &amp; Pages:</strong> Subtotal, GST %, Grand Total, and Amount in Words update live. If Page 1 fills up, Bank Details move to Page 2 automatically.</li>
+            <li><strong>Export:</strong> Use <strong>Download PDF</strong> (or <strong>Print</strong>) when ready. Changes auto-save in your browser.</li>
+          </ol>
+        </div>
+
+        <!-- Quick Template Switcher -->
+        <div class="tpl-strip">
+          <div class="tpl-strip-info">
+            <span class="tpl-dot" id="activeTplDot"></span>
+            <div>
+              <div class="tpl-strip-label">Active Template</div>
+              <div class="tpl-strip-name" id="activeTplName">Classic Heritage</div>
+            </div>
+          </div>
+          <select id="quickTemplateSelect" aria-label="Select Quotation Template">
+            <option value="classic">Classic Heritage</option>
+            <option value="corporate">Executive Corporate</option>
+            <option value="minimal">Minimalist Studio</option>
+            <option value="industrial">Industrial Pro</option>
+            <option value="emerald">Royal Emerald</option>
+            <option value="gstpro">GST Tax Pro</option>
+          </select>
+        </div>
+
+        <!-- Section 1: Company & Header -->
+        <details class="ecard" open>
+          <summary>1. Company &amp; Quotation Header</summary>
+          <div class="ecard-body">
+            <label class="toggle-row">
+              <span>Show Emblem &amp; Mantra Header</span>
+              <input type="checkbox" id="toggleMantraInput" checked>
+            </label>
+            <div class="fgrid">
+              <div class="fg full">
+                <label>Mantra / Top Header Text</label>
+                <input type="text" data-edit="mantra">
+              </div>
+              <div class="fg full">
+                <label>Company Name</label>
+                <textarea rows="2" data-edit="company"></textarea>
+              </div>
+              <div class="fg full">
+                <label>Company Address, Phone, Email &amp; GSTIN</label>
+                <textarea rows="4" data-edit="address"></textarea>
+              </div>
+              <div class="fg full">
+                <label>Document Title</label>
+                <input type="text" data-edit="title">
+              </div>
+              <div class="fg">
+                <label>Quotation Number</label>
+                <input type="text" data-edit="qno">
+              </div>
+              <div class="fg">
+                <label>
+                  Date
+                  <button type="button" class="mini-btn" id="todayDateBtn">Today</button>
+                </label>
+                <input type="text" data-edit="qdate">
+              </div>
+              <div class="fg">
+                <label>Currency</label>
+                <select id="currencySelect">
+                  <option value="INR">₹ INR (Indian Rupees)</option>
+                  <option value="USD">$ USD (US Dollars)</option>
+                  <option value="EUR">€ EUR (Euros)</option>
+                  <option value="GBP">£ GBP (Pounds)</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>GST Rate (%)</label>
+                <input type="text" data-edit="gst" inputmode="decimal">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 2: Client Details -->
+        <details class="ecard" open>
+          <summary>2. Client / Customer Details</summary>
+          <div class="ecard-body">
+            <div class="fg">
+              <label>Customer / Business Name</label>
+              <input type="text" data-edit="customer">
+            </div>
+            <div class="fg">
+              <label>Customer Address</label>
+              <textarea rows="3" data-edit="custAddr"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 3: Line Items -->
+        <details class="ecard" open>
+          <summary>
+            3. Line Items &amp; Pricing
+            <span class="ecard-badge" id="itemCountBadge">0</span>
+          </summary>
+          <div class="ecard-body">
+            <div id="editItemsList" style="display:flex;flex-direction:column;gap:9px"></div>
+            <button type="button" class="add-row-btn" id="addItemSide">+ Add Line Item</button>
+          </div>
+        </details>
+
+        <!-- Section 4: Bank & Signatory -->
+        <details class="ecard">
+          <summary>4. Bank Details &amp; Signatory</summary>
+          <div class="ecard-body">
+            <div class="fgrid">
+              <div class="fg full"><label>Account Name</label><input type="text" data-edit="accName"></div>
+              <div class="fg"><label>Account Number</label><input type="text" data-edit="accNo"></div>
+              <div class="fg"><label>Account Type</label><input type="text" data-edit="accType"></div>
+              <div class="fg full"><label>Bank Name</label><input type="text" data-edit="bankName"></div>
+              <div class="fg full"><label>Bank Branch</label><textarea rows="2" data-edit="branch"></textarea></div>
+              <div class="fg"><label>IFSC Code</label><input type="text" data-edit="ifsc"></div>
+              <div class="fg"><label>MICR Code</label><input type="text" data-edit="micr"></div>
+              <div class="fg"><label>Signatory Header</label><input type="text" data-edit="signFor"></div>
+              <div class="fg"><label>Signatory Role</label><input type="text" data-edit="signRole"></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 5: Terms & Conditions -->
+        <details class="ecard">
+          <summary>
+            5. Terms &amp; Conditions
+            <span class="ecard-badge" id="termCountBadge">0</span>
+          </summary>
+          <div class="ecard-body">
+            <div class="fg">
+              <label>Terms Section Heading</label>
+              <input type="text" data-edit="termsTitle">
+            </div>
+            <div id="editTermsList" style="display:flex;flex-direction:column;gap:9px"></div>
+            <button type="button" class="add-row-btn" id="addTermSide">+ Add Term Row</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- TAB 2: TEMPLATES & BRANDING -->
+      <div class="sidebar-scroll" id="tab-templates" hidden>
+        <div class="sec-heading">Choose Quotation Template (6 Styles)</div>
+        <div class="tpl-grid" id="templateGallery">
+          <button type="button" class="tpl-card active" data-tpl="classic">
+            <div class="tpl-thumb" style="border-top:3px solid #b5650f">
+              <div class="tpl-thumb-bar" style="background:#b5650f;width:55%;margin:0 auto"></div>
+              <div class="tpl-thumb-lines"><span></span><span></span></div>
+              <div class="tpl-thumb-tbl" style="border-color:#b5650f66"><i></i><i></i></div>
+            </div>
+            <div class="tpl-name">Classic Heritage</div>
+            <div class="tpl-desc">Traditional Ganraj saffron header, bold title &amp; classic full grid.</div>
+          </button>
+
+          <button type="button" class="tpl-card" data-tpl="corporate">
+            <div class="tpl-thumb" style="border-top:5px solid #1e3a8a">
+              <div class="tpl-thumb-lines"><span style="background:#1e3a8a;height:7px"></span><span></span></div>
+              <div class="tpl-thumb-tbl"><i style="background:#1e3a8a"></i><i></i></div>
+            </div>
+            <div class="tpl-name">Executive Corporate</div>
+            <div class="tpl-desc">Modern navy cards, pill badge &amp; clean horizontal-rule table.</div>
+          </button>
+
+          <button type="button" class="tpl-card" data-tpl="minimal">
+            <div class="tpl-thumb">
+              <div class="tpl-thumb-bar" style="background:#0f172a;width:35%;height:5px"></div>
+              <div class="tpl-thumb-lines"><span></span><span></span></div>
+              <div class="tpl-thumb-tbl" style="border:0;border-top:2px solid #0f172a"><i></i><i></i></div>
+            </div>
+            <div class="tpl-name">Minimalist Studio</div>
+            <div class="tpl-desc">Swiss-inspired whitespace, crisp hairlines &amp; understated type.</div>
+          </button>
+
+          <button type="button" class="tpl-card" data-tpl="industrial">
+            <div class="tpl-thumb" style="padding:0">
+              <div style="background:#1e293b;height:20px;border-bottom:3px solid #c2410c"></div>
+              <div style="padding:6px;display:flex;flex-direction:column;gap:4px">
+                <div class="tpl-thumb-bar" style="background:#c2410c;height:6px"></div>
+                <div class="tpl-thumb-tbl" style="height:24px"><i style="background:#1e293b"></i><i></i></div>
+              </div>
+            </div>
+            <div class="tpl-name">Industrial Pro</div>
+            <div class="tpl-desc">High-contrast dark machinery header &amp; bold total highlight bar.</div>
+          </button>
+
+          <button type="button" class="tpl-card" data-tpl="emerald">
+            <div class="tpl-thumb" style="border-left:4px solid #0f766e">
+              <div class="tpl-thumb-bar" style="background:#0f766e;width:65%;height:6px"></div>
+              <div class="tpl-thumb-lines"><span style="background:#ccfbf1;height:8px"></span><span style="background:#ccfbf1;height:8px"></span></div>
+              <div class="tpl-thumb-tbl" style="border-color:#99f6e4"><i></i><i></i></div>
+            </div>
+            <div class="tpl-name">Royal Emerald</div>
+            <div class="tpl-desc">Refined serif accents, tinted info boxes &amp; double-lined totals.</div>
+          </button>
+
+          <button type="button" class="tpl-card" data-tpl="gstpro">
+            <div class="tpl-thumb" style="border:1.5px solid #475569">
+              <div class="tpl-thumb-bar" style="background:#4338ca;height:7px"></div>
+              <div class="tpl-thumb-lines"><span></span></div>
+              <div class="tpl-thumb-tbl" style="border-color:#64748b"><i></i><i></i></div>
+            </div>
+            <div class="tpl-name">GST Tax Pro</div>
+            <div class="tpl-desc">Framed B2B commercial invoice style with boxed tax summary.</div>
+          </button>
+        </div>
+
+        <div class="sec-heading" style="margin-top:6px">Accent Color Theme</div>
+        <div class="logo-box">
+          <div class="swatch-row" id="accentSwatches">
+            <button type="button" class="swatch" data-color="#b5650f" title="Saffron Heritage" style="background:#b5650f"></button>
+            <button type="button" class="swatch" data-color="#1e3a8a" title="Corporate Navy" style="background:#1e3a8a"></button>
+            <button type="button" class="swatch" data-color="#0f172a" title="Obsidian Slate" style="background:#0f172a"></button>
+            <button type="button" class="swatch" data-color="#c2410c" title="Industrial Terracotta" style="background:#c2410c"></button>
+            <button type="button" class="swatch" data-color="#0f766e" title="Royal Emerald" style="background:#0f766e"></button>
+            <button type="button" class="swatch" data-color="#4338ca" title="Indigo Pro" style="background:#4338ca"></button>
+            <label class="color-picker-wrap">
+              Custom
+              <input type="color" id="customAccentInput" value="#b5650f">
+            </label>
+          </div>
+        </div>
+
+        <div class="sec-heading" style="margin-top:6px">Brand Logo &amp; Header Options</div>
+        <div class="logo-box">
+          <div class="logo-actions">
+            <label class="file-lbl">
+              Upload Logo
+              <input type="file" id="logoUploadInput" accept="image/*" hidden>
+            </label>
+            <button type="button" class="mini-btn" id="useAutoMonogramBtn">Use Initials Badge</button>
+            <button type="button" class="mini-btn" id="useDefaultLogoBtn">Default GE Logo</button>
+          </div>
+          <label class="toggle-row">
+            <span>Show Ganesha &amp; Mantra Header</span>
+            <input type="checkbox" id="toggleMantraTplInput" checked>
+          </label>
+        </div>
+      </div>
+
+      <!-- TAB 3: COMPLETE USER GUIDE -->
+      <div class="sidebar-scroll" id="tab-guide" hidden>
+        <div class="guide-card">
+          <h3>🚀 1. Quick Start Guide</h3>
+          <p>Create polished 2-page A4 quotations in minutes:</p>
+          <ol>
+            <li>Verify your email via the startup <strong>6-digit OTP gate</strong>.</li>
+            <li>Open the <strong>Templates</strong> tab to pick one of 6 layouts, customize the accent color, or upload your company logo.</li>
+            <li>Use the <strong>Edit Text</strong> tab on the left — or click directly on any text on the right A4 preview — to edit details.</li>
+            <li>Click <strong>Download PDF</strong> in the top toolbar to export a high-resolution A4 PDF.</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h3>✏️ 2. Left Panel vs Direct A4 Editing</h3>
+          <ul>
+            <li><strong>Two-way Sync:</strong> Typing in the left sidebar immediately updates the A4 page, and editing directly on the A4 sheet updates the left sidebar.</li>
+            <li><strong>Multi-line Addresses:</strong> Press <span class="kbd">Enter</span> for line breaks inside Company Address, Customer Address, or Bank Branch.</li>
+            <li><strong>Clean Paste:</strong> Pasting from Word, Excel, or WhatsApp automatically strips messy formatting into clean plain text.</li>
+            <li><strong>Reorder Rows:</strong> Use the <strong>↑ / ↓</strong> buttons on any Item or Term card in the left panel to change order.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <h3>🧮 3. Calculations &amp; Auto-Pagination</h3>
+          <ul>
+            <li><strong>Line Totals &amp; GST:</strong> Quantity × Unit Price computes Basic Total, applies your GST %, rounds Grand Total, and writes <strong>Amount in Words</strong> automatically.</li>
+            <li><strong>Smart 2-Page Flow:</strong> When Page 1 fills up, Bank Details and Signatory automatically shift to the top of Page 2 above Terms &amp; Conditions.</li>
+            <li><strong>Status Pill:</strong> Watch the top status indicator to confirm your quotation fits cleanly within 2 A4 pages before exporting.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <h3>📄 4. PDF Export &amp; Printing</h3>
+          <ul>
+            <li><strong>Download PDF:</strong> Generates a multi-page A4 PDF named after your Quotation Number.</li>
+            <li><strong>Print Fallback:</strong> If you are offline and PDF libraries cannot load, click <strong>Print</strong> and choose <em>Save as PDF (A4)</em> with margins set to None.</li>
+            <li><strong>Auto-Save:</strong> All edits, items, terms, logo, and template settings are saved locally in your browser automatically.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <h3>🔒 5. 7-Day Session &amp; Active Plan</h3>
+          <ul>
+            <li><strong>7-Day Login Session:</strong> Once verified via Email OTP, your session stays active for 7 days.</li>
+            <li><strong>Uninterrupted Access:</strong> After activating a subscription plan at login, you have full studio access without any extra payment prompts until your plan period expires.</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PREVIEW STAGE -->
+    <main class="stage" id="previewStage">
+      <div class="stage-toast" id="paymentToast" hidden>
+        <span id="paymentToastText"></span>
+        <button type="button" id="closePayToastBtn" aria-label="Dismiss">✕</button>
+      </div>
+      <div class="stage-banner" id="msgBanner"></div>
+
+      <div id="scaleBox">
+        <div id="pages" data-template="classic">
+          <!-- PAGE 1 -->
+          <section class="page" id="page1">
+            <div class="om" id="mantraBlock">
+              <svg width="56" height="58" viewBox="0 0 100 104" fill="none" stroke="#c8511b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M34 27 L39 14 L45 20 L50 6 L55 20 L61 14 L66 27 Z"/>
+                <path d="M34 33 C18 24 4 34 7 50 C9 64 22 72 34 62"/>
+                <path d="M66 33 C82 24 96 34 93 50 C91 64 78 72 66 62"/>
+                <path d="M34 28 C32 42 33 54 43 63 C45 74 41 84 46 92 C53 102 70 98 69 86 C68 78 58 79 59 86"/>
+                <path d="M66 28 C68 42 67 54 58 63 C56 72 54 78 55 82"/>
+                <path d="M39 45 q5 -4 9 0 M52 45 q5 -4 9 0"/>
+                <path d="M50 31 V41 M45 33 q5 8 10 0"/>
+                <path d="M40 62 q-6 8 -13 7 M60 62 q4 5 9 5"/>
+              </svg>
+              <div data-k="mantra" data-placeholder="Add text"></div>
+            </div>
+
+            <header class="q-header">
+              <div class="brand">
+                <div class="logo-slot" id="logoSlot"></div>
+                <h1 data-k="company" data-placeholder="Add text"></h1>
+              </div>
+              <div class="addr" data-k="address" data-placeholder="Add text"></div>
+            </header>
+
+            <div class="ft" data-k="title" data-placeholder="Add text"></div>
+
+            <div class="meta">
+              <div class="to">
+                <div class="to-lbl">To:</div>
+                <div class="cust" data-k="customer" data-placeholder="Add text"></div>
+                <div data-k="custAddr" data-placeholder="Add text"></div>
+              </div>
+              <div class="qn">
+                <div><span class="qn-lbl">Quotation Number:</span> <span data-k="qno" data-placeholder="Add text"></span></div>
+                <div><span class="qn-lbl">Date:</span> <span data-k="qdate" data-placeholder="Add text"></span></div>
+              </div>
+            </div>
+
+            <table class="q-table items">
+              <colgroup>
+                <col style="width:46px">
+                <col>
+                <col style="width:48px">
+                <col style="width:112px">
+                <col style="width:120px">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Sr.<br>No.</th>
+                  <th>Description</th>
+                  <th>Qty</th>
+                  <th>Unit Price (<span class="cur-sym">₹</span>)</th>
+                  <th>Total Price (<span class="cur-sym">₹</span>)</th>
+                </tr>
+              </thead>
+              <tbody id="itemBody"></tbody>
+              <tbody>
+                <tr class="tot"><td colspan="4">Basic Total</td><td id="basic"></td></tr>
+                <tr class="tot"><td colspan="4">GST <span id="gstRate" data-k="gst" data-placeholder="Add text"></span>%</td><td id="gstAmt"></td></tr>
+                <tr class="grand"><td colspan="4">GRAND TOTAL</td><td id="grand"></td></tr>
+              </tbody>
+            </table>
+
+            <div class="words"><b>Amount in words:</b> <span id="words"></span></div>
+
+            <div class="low" id="tail">
+              <div class="bank">
+                <h2>Bank Details</h2>
+                <table>
+                  <tr><td>Account Name</td><td data-k="accName" data-placeholder="Add text"></td></tr>
+                  <tr><td>Account No.</td><td data-k="accNo" data-placeholder="Add text"></td></tr>
+                  <tr><td>Account Type</td><td data-k="accType" data-placeholder="Add text"></td></tr>
+                  <tr><td>Bank Name</td><td data-k="bankName" data-placeholder="Add text"></td></tr>
+                  <tr><td>Bank Branch</td><td data-k="branch" data-placeholder="Add text"></td></tr>
+                  <tr><td>IFSC Code</td><td data-k="ifsc" data-placeholder="Add text"></td></tr>
+                  <tr><td>MICR Code</td><td data-k="micr" data-placeholder="Add text"></td></tr>
+                </table>
+              </div>
+              <div class="sign">
+                <div class="for" data-k="signFor" data-placeholder="Add text"></div>
+                <div class="line" data-k="signRole" data-placeholder="Add text"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2 -->
+          <section class="page terms-page" id="page2">
+            <h2 data-k="termsTitle" data-placeholder="Add text"></h2>
+            <table class="q-table terms"><tbody id="termBody"></tbody></table>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- EDIT PDF WORKSPACE -->
+  <div class="workspace" id="pdfWorkspace" hidden>
+    <aside class="sidebar" id="pdfSidebar">
+      <div class="pdf-side-head">
+        <span class="pdf-side-title">📄 PDF Content Editor</span>
+        <span class="pdf-side-meta" id="pdfDocMeta">No PDF loaded</span>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="quick-guide">
+          <div class="qg-head">
+            <span class="qg-title">⚡ How to Edit Any PDF</span>
+          </div>
+          <ol class="qg-list">
+            <li><strong>Upload:</strong> Drop or choose any PDF file (up to 20 MB / 25 pages).</li>
+            <li><strong>Edit Existing Text:</strong> Click any text directly on the PDF page or edit/remove lines below.</li>
+            <li><strong>Add or Cover Text:</strong> Use <strong>+ Add Text</strong> or <strong>+ Whiteout &amp; Replace</strong> and drag boxes onto any spot (works on scanned PDFs too).</li>
+            <li><strong>Export:</strong> Click <strong>Download Modified PDF</strong> in the top bar.</li>
+          </ol>
+        </div>
+
+        <details class="ecard" open>
+          <summary>1. Upload PDF File</summary>
+          <div class="ecard-body">
+            <div class="pdf-dropzone" id="pdfDropZone" tabindex="0" role="button" aria-label="Upload PDF file">
+              <div class="pdf-dropzone-icon">📄</div>
+              <div class="pdf-dropzone-title">Drop PDF here or click to browse</div>
+              <div class="pdf-dropzone-sub" id="pdfDropSub">Supports .pdf up to 20 MB &amp; 25 pages</div>
+              <button type="button" class="mini-btn" id="pdfChooseBtn">Choose PDF File</button>
+              <input type="file" id="pdfUploadInput" accept="application/pdf,.pdf" hidden>
+            </div>
+          </div>
+        </details>
+
+        <details class="ecard" open>
+          <summary>2. Add Boxes &amp; Find / Replace</summary>
+          <div class="ecard-body">
+            <div class="fg">
+              <label for="pdfTargetPageSelect">Target Page for New Box</label>
+              <select id="pdfTargetPageSelect" disabled>
+                <option value="0">Page 1</option>
+              </select>
+            </div>
+            <div class="pdf-tool-row">
+              <button type="button" class="add-row-btn" id="pdfAddTextBtn" disabled>+ Add Text</button>
+              <button type="button" class="add-row-btn pdf-whiteout-btn" id="pdfAddWhiteoutBtn" disabled>+ Whiteout &amp; Replace</button>
+            </div>
+            <div class="pdf-find-box">
+              <div class="fg">
+                <label for="pdfFindInput">Find Text</label>
+                <input type="text" id="pdfFindInput" placeholder="e.g. Old Price">
+              </div>
+              <div class="fg">
+                <label for="pdfReplaceInput">Replace With</label>
+                <input type="text" id="pdfReplaceInput" placeholder="e.g. New Price">
+              </div>
+              <div class="pdf-find-actions">
+                <button type="button" class="mini-btn" id="pdfReplaceAllBtn" disabled>Replace All</button>
+                <button type="button" class="mini-btn danger" id="pdfResetEditsBtn" disabled>Reset Edits</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="ecard" open>
+          <summary>
+            <span>3. Added Text &amp; Whiteout Boxes</span>
+            <span class="ecard-badge" id="pdfAddCount">0</span>
+          </summary>
+          <div class="ecard-body">
+            <div class="pdf-add-list" id="pdfAddList">
+              <div class="pdf-empty-note">No added boxes yet. Click <strong>+ Add Text</strong> or <strong>+ Whiteout &amp; Replace</strong> above.</div>
+            </div>
+          </div>
+        </details>
+
+        <details class="ecard" open>
+          <summary>
+            <span>4. Extracted PDF Text Lines</span>
+            <span class="ecard-badge" id="pdfBlockCount">0</span>
+          </summary>
+          <div class="ecard-body">
+            <div class="pdf-filter-bar">
+              <div class="fg">
+                <select id="pdfFilterPage" disabled>
+                  <option value="all">All Pages</option>
+                </select>
+              </div>
+              <div class="fg">
+                <input type="text" id="pdfSearchBlocks" placeholder="Search lines..." disabled>
+              </div>
+            </div>
+            <div class="pdf-blocks-list" id="pdfBlocksList">
+              <div class="pdf-empty-note">Upload a PDF to inspect and edit extracted text lines.</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <main class="stage" id="pdfStage">
+      <div class="pdf-stage-msg" id="pdfStageBanner" hidden>
+        <span id="pdfStageBannerText"></span>
+        <button type="button" id="closePdfBannerBtn" aria-label="Dismiss">✕</button>
+      </div>
+
+      <div class="pdf-empty-state" id="pdfEmptyState">
+        <div class="pdf-empty-icon">📄</div>
+        <h2>Upload &amp; Edit Any PDF File</h2>
+        <p>Modify existing PDF text directly in place, find &amp; replace values across pages, add custom text or whiteout boxes, and download your updated PDF cleanly.</p>
+        <div class="pdf-empty-features">
+          <div class="pdf-empty-feat"><strong>Edit Existing Text</strong>Click any detected line on the PDF canvas or in the sidebar list.</div>
+          <div class="pdf-empty-feat"><strong>Whiteout &amp; Replace</strong>Cover old text/scans seamlessly and overlay crisp replacement text.</div>
+          <div class="pdf-empty-feat"><strong>Find &amp; Replace All</strong>Bulk update prices, dates, or names across every page in one click.</div>
+          <div class="pdf-empty-feat"><strong>Preserved Layout</strong>Graphics, tables, logos, and background formatting stay intact on export.</div>
+        </div>
+        <button type="button" class="tb-btn primary" id="pdfEmptyUploadBtn">⬆ Upload PDF to Edit</button>
+      </div>
+
+      <div class="pdf-pages-wrap" id="pdfPagesWrap" hidden></div>
+    </main>
+  </div>
+</div>
+
+<!-- External Libraries (PDF export) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  const STORE_KEY = 'quotation-studio-empty-v1';
+
+  const TEMPLATES = {
+    classic:    { name: 'Classic Heritage',    accent: '#b5650f' },
+    corporate:  { name: 'Executive Corporate', accent: '#1e3a8a' },
+    minimal:    { name: 'Minimalist Studio',   accent: '#0f172a' },
+    industrial: { name: 'Industrial Pro',      accent: '#c2410c' },
+    emerald:    { name: 'Royal Emerald',       accent: '#0f766e' },
+    gstpro:     { name: 'GST Tax Pro',         accent: '#4338ca' }
+  };
+
+  const CURRENCIES = {
+    INR: { symbol: '₹', locale: 'en-IN', unit: 'Rupees',  indianWords: true },
+    USD: { symbol: '$', locale: 'en-US', unit: 'Dollars', indianWords: false },
+    EUR: { symbol: '€', locale: 'en-IE', unit: 'Euros',   indianWords: false },
+    GBP: { symbol: '£', locale: 'en-GB', unit: 'Pounds',  indianWords: false }
+  };
+
+  const DEFAULT_FIELDS = {
+    mantra: '',
+    company: '',
+    address: '',
+    title: '',
+    customer: '',
+    custAddr: '',
+    qno: '',
+    qdate: '',
+    gst: '',
+    accName: '',
+    accNo: '',
+    accType: '',
+    bankName: '',
+    branch: '',
+    ifsc: '',
+    micr: '',
+    signFor: '',
+    signRole: '',
+    termsTitle: ''
+  };
+
+  const DEFAULT_ITEMS = [
+    ['', '', '', '']
+  ];
+
+  const DEFAULT_TERMS = [
+    ['', '']
+  ];
+
+  /* =========================================================
+     COLOR & NUMBER HELPERS
+  ========================================================= */
+  function hexToRgb(hex) {
+    const clean = String(hex || '#b5650f').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0');
+    const n = parseInt(full, 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixColor(hex, target, weight) {
+    const [r, g, b] = hexToRgb(hex);
+    const [tr, tg, tb] = target;
+    const m = (a, c) => Math.round(a * (1 - weight) + c * weight);
+    return `rgb(${m(r, tr)}, ${m(g, tg)}, ${m(b, tb)})`;
+  }
+  function applyAccentVariables(hex) {
+    const root = document.documentElement.style;
+    root.setProperty('--accent', hex);
+    root.setProperty('--accent-dark', mixColor(hex, [0, 0, 0], 0.28));
+    root.setProperty('--accent-soft', mixColor(hex, [255, 255, 255], 0.91));
+    root.setProperty('--accent-mid', mixColor(hex, [255, 255, 255], 0.72));
+    $('#activeTplDot').style.background = hex;
+    $('#customAccentInput').value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#b5650f';
+    $$('#accentSwatches .swatch').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.color.toLowerCase() === hex.toLowerCase());
+    });
+  }
+
+  function num(t) {
+    const cleaned = String(t || '').replace(/[^0-9.]/g, '');
+    if (!cleaned) return 0;
+    const parts = cleaned.split('.');
+    const normalized = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+    return parseFloat(normalized) || 0;
+  }
+
+  function money(n, currencyCode = state.currency) {
+    const cur = CURRENCIES[currencyCode] || CURRENCIES.INR;
+    return (Number(n) || 0).toLocaleString(cur.locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function inWords(rawNum, indian = true) {
+    const n = Math.floor(Math.abs(Number(rawNum) || 0));
+    if (n === 0) return 'Zero';
+    const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const t = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const two = x => x < 20 ? a[x] : (t[Math.floor(x / 10)] + ' ' + a[x % 10]).trim();
+    const parts = indian
+      ? [[10000000, 'Crore'], [100000, 'Lakh'], [1000, 'Thousand'], [100, 'Hundred']]
+      : [[1000000000, 'Billion'], [1000000, 'Million'], [1000, 'Thousand'], [100, 'Hundred']];
+    const go = x => {
+      if (x === 0) return '';
+      for (const [v, w] of parts) {
+        if (x >= v) return (go(Math.floor(x / v)) + ' ' + w + ' ' + go(x % v)).trim();
+      }
+      return two(x);
+    };
+    return go(n) || 'Zero';
+  }
+
+  const readText = el => (el.innerText || '').replace(/\r/g, '').replace(/\n$/, '');
+
+  /* =========================================================
+     APPLICATION STATE
+  ========================================================= */
+  let state = {
+    template: 'classic',
+    accent: '#b5650f',
+    showMantra: true,
+    currency: 'INR',
+    logoMode: 'diamond', // 'diamond' | 'monogram' | 'custom'
+    customLogo: '',
+    fields: { ...DEFAULT_FIELDS },
+    items: DEFAULT_ITEMS.map(r => [...r]),
+    terms: DEFAULT_TERMS.map(r => [...r])
+  };
+
+  const PLAN_BUTTON_LABELS = {
+    trial: 'Start 7-Day Free Trial →',
+    '1m': 'Pay ₹299 & Activate →',
+    '6m': 'Pay ₹549 & Activate →',
+    '12m': 'Pay ₹899 & Activate →'
+  };
+
+  let verifiedUserEmail = '';
+  let activePlan = null;
+  let expiredPlan = null;
+  let trialEligible = true;
+  let sessionExpiresAt = 0;
+  let planWatchdogTimer = null;
+  let lastServerPlanSync = 0;
+  let zoomState = { mode: 'fit', scale: 1 };
+
+  function loadState() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    } catch (e) {}
+
+    if (saved) {
+      if (saved.template && TEMPLATES[saved.template]) state.template = saved.template;
+      if (saved.accent) state.accent = saved.accent;
+      if (typeof saved.showMantra === 'boolean') state.showMantra = saved.showMantra;
+      if (saved.currency && CURRENCIES[saved.currency]) state.currency = saved.currency;
+      if (saved.logoMode) state.logoMode = saved.logoMode;
+      if (typeof saved.customLogo === 'string') state.customLogo = saved.customLogo;
+      if (saved.fields) state.fields = { ...DEFAULT_FIELDS, ...saved.fields };
+      if (Array.isArray(saved.items) && saved.items.length) state.items = saved.items.map(r => [r[0] || '', r[1] || '', r[2] || '', r[3] || '']);
+      if (Array.isArray(saved.terms)) state.terms = saved.terms.map(r => [r[0] || '', r[1] || '']);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     LOGO & TEMPLATE RENDERING
+  ========================================================= */
+  function getInitials(companyText) {
+    const words = String(companyText || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return 'LOGO';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  function renderLogo() {
+    const slot = $('#logoSlot');
+    slot.innerHTML = '';
+    if (state.logoMode === 'custom' && state.customLogo && state.customLogo.startsWith('data:image/')) {
+      const img = document.createElement('img');
+      img.src = state.customLogo;
+      img.alt = 'Company Logo';
+      slot.appendChild(img);
+      return;
+    }
+
+    const initials = getInitials(state.fields.company);
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '58');
+    svg.setAttribute('height', '58');
+    svg.setAttribute('viewBox', '0 0 60 60');
+
+    if (state.logoMode === 'monogram') {
+      const rect = document.createElementNS(svgNS, 'rect');
+      rect.setAttribute('x', '3');
+      rect.setAttribute('y', '3');
+      rect.setAttribute('width', '54');
+      rect.setAttribute('height', '54');
+      rect.setAttribute('rx', '14');
+      rect.setAttribute('fill', state.accent);
+      const txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', '30');
+      txt.setAttribute('y', '38');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-family', 'Poppins, Arial, sans-serif');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('font-size', initials.length > 2 ? '13' : '21');
+      txt.setAttribute('fill', '#ffffff');
+      txt.textContent = initials;
+      svg.append(rect, txt);
+    } else {
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M30 2 L58 30 L30 58 L2 30 Z');
+      path.setAttribute('fill', '#f5b81f');
+      path.setAttribute('stroke', '#f5b81f');
+      path.setAttribute('stroke-width', '3');
+      path.setAttribute('stroke-linejoin', 'round');
+      const txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', '30');
+      txt.setAttribute('y', initials.length > 2 ? '35' : '38');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-family', 'Poppins, Arial, sans-serif');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('font-size', initials.length > 2 ? '13' : '21');
+      txt.setAttribute('fill', '#ffffff');
+      txt.textContent = initials;
+      svg.append(path, txt);
+    }
+    slot.appendChild(svg);
+  }
+
+  function applyTemplate(tplKey, resetColorToPreset = true) {
+    if (!TEMPLATES[tplKey]) tplKey = 'classic';
+    state.template = tplKey;
+    if (resetColorToPreset) state.accent = TEMPLATES[tplKey].accent;
+
+    $('#pages').dataset.template = tplKey;
+    $('#quickTemplateSelect').value = tplKey;
+    $('#activeTplName').textContent = TEMPLATES[tplKey].name;
+    $$('#templateGallery .tpl-card').forEach(card => {
+      const active = card.dataset.tpl === tplKey;
+      card.classList.toggle('active', active);
+      let tag = card.querySelector('.tpl-active-tag');
+      if (active && !tag) {
+        tag = document.createElement('span');
+        tag.className = 'tpl-active-tag';
+        tag.textContent = 'Active';
+        card.appendChild(tag);
+      } else if (!active && tag) {
+        tag.remove();
+      }
+    });
+
+    applyAccentVariables(state.accent);
+    renderLogo();
+    layout();
+    saveState();
+  }
+
+  function applyMantraVisibility() {
+    $('#mantraBlock').hidden = !state.showMantra;
+    $('#toggleMantraInput').checked = state.showMantra;
+    $('#toggleMantraTplInput').checked = state.showMantra;
+  }
+
+  function applyCurrencyDisplay() {
+    const cur = CURRENCIES[state.currency] || CURRENCIES.INR;
+    $('#currencySelect').value = state.currency;
+    $$('.cur-sym').forEach(el => { el.textContent = cur.symbol; });
+  }
+
+  /* =========================================================
+     DOM CREATION & TWO-WAY SYNC
+  ========================================================= */
+  function makeEditable(el) {
+    el.setAttribute('contenteditable', 'true');
+    el.setAttribute('spellcheck', 'false');
+    if (!el.hasAttribute('data-placeholder')) {
+      el.setAttribute('data-placeholder', 'Add text');
+    }
+  }
+
+  function makeCell(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) {
+      el.textContent = text;
+      makeEditable(el);
+    }
+    return el;
+  }
+
+  function renderPreviewFields() {
+    $$('[data-k]').forEach(el => {
+      makeEditable(el);
+      const k = el.dataset.k;
+      if (k in state.fields) el.textContent = state.fields[k];
+    });
+  }
+
+  function renderSidebarFields() {
+    $$('[data-edit]').forEach(inp => {
+      const k = inp.dataset.edit;
+      if (!inp.placeholder) inp.placeholder = 'Add text';
+      if (k in state.fields) inp.value = state.fields[k];
+    });
+  }
+
+  function renderPreviewItems() {
+    const tbody = $('#itemBody');
+    tbody.innerHTML = '';
+    state.items.forEach((item, idx) => {
+      const [name, desc, qty, price] = item;
+      const tr = document.createElement('tr');
+      tr.dataset.idx = idx;
+
+      const srTd = makeCell('td', 'c');
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del';
+      delBtn.textContent = '✕';
+      delBtn.title = 'Remove this item';
+      delBtn.onclick = () => removeItem(idx);
+      const srSpan = document.createElement('span');
+      srSpan.className = 'sr';
+      srSpan.textContent = idx + 1;
+      srTd.append(delBtn, srSpan);
+
+      const descTd = document.createElement('td');
+      const nameDiv = makeCell('div', 'name', name);
+      const descDiv = makeCell('div', 'desc', desc);
+      descTd.append(nameDiv, descDiv);
+
+      const qtyTd = makeCell('td', 'c qty', qty);
+      const priceText = String(price || '').trim() === '' ? '' : money(num(price));
+      const priceTd = makeCell('td', 'r price', priceText);
+      const amtTd = makeCell('td', 'r amount');
+
+      tr.append(srTd, descTd, qtyTd, priceTd, amtTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSidebarItems() {
+    const list = $('#editItemsList');
+    list.innerHTML = '';
+    $('#itemCountBadge').textContent = state.items.length;
+
+    state.items.forEach((item, idx) => {
+      const [name, desc, qty, price] = item;
+      const card = document.createElement('div');
+      card.className = 'row-card';
+      card.dataset.idx = idx;
+
+      const head = document.createElement('div');
+      head.className = 'row-card-head';
+
+      const numBadge = document.createElement('span');
+      numBadge.className = 'row-num';
+      numBadge.textContent = `Item #${idx + 1}`;
+
+      const amtSpan = document.createElement('span');
+      amtSpan.className = 'row-amt';
+      const curSym = (CURRENCIES[state.currency] || CURRENCIES.INR).symbol;
+      amtSpan.textContent = `${curSym} ${money(Math.round(num(qty) * num(price) * 100) / 100)}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button'; upBtn.className = 'icon-btn'; upBtn.textContent = '↑'; upBtn.title = 'Move Up';
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = () => moveItem(idx, -1);
+
+      const dnBtn = document.createElement('button');
+      dnBtn.type = 'button'; dnBtn.className = 'icon-btn'; dnBtn.textContent = '↓'; dnBtn.title = 'Move Down';
+      dnBtn.disabled = idx === state.items.length - 1;
+      dnBtn.onclick = () => moveItem(idx, 1);
+
+      const dupBtn = document.createElement('button');
+      dupBtn.type = 'button'; dupBtn.className = 'icon-btn'; dupBtn.textContent = '⧉'; dupBtn.title = 'Duplicate Item';
+      dupBtn.onclick = () => {
+        state.items.splice(idx + 1, 0, [...state.items[idx]]);
+        renderAllRowsAndCalc();
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'icon-btn del-row'; delBtn.textContent = '✕'; delBtn.title = 'Delete Item';
+      delBtn.onclick = () => removeItem(idx);
+
+      actions.append(upBtn, dnBtn, dupBtn, delBtn);
+      head.append(numBadge, amtSpan, actions);
+
+      const grid = document.createElement('div');
+      grid.className = 'fgrid';
+
+      const mkField = (lbl, val, fieldIdx, cls = 'fg full', isPrice = false) => {
+        const wrap = document.createElement('div');
+        wrap.className = cls;
+        const l = document.createElement('label');
+        l.textContent = lbl;
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = 'Add text';
+        inp.value = val;
+        inp.dataset.itemIdx = idx;
+        inp.dataset.itemCol = fieldIdx;
+        inp.addEventListener('input', () => {
+          state.items[idx][fieldIdx] = inp.value;
+          const row = $('#itemBody').children[idx];
+          if (row) {
+            const selectors = ['.name', '.desc', '.qty', '.price'];
+            row.querySelector(selectors[fieldIdx]).textContent = inp.value;
+          }
+          recalcAndLayout();
+        });
+        if (isPrice) {
+          inp.addEventListener('blur', () => {
+            const formatted = inp.value.trim() === '' ? '' : money(num(inp.value));
+            inp.value = formatted;
+            state.items[idx][3] = formatted;
+            const row = $('#itemBody').children[idx];
+            if (row) row.querySelector('.price').textContent = formatted;
+            recalcAndLayout();
+          });
+        }
+        wrap.append(l, inp);
+        return wrap;
+      };
+
+      grid.append(
+        mkField('Item / Machine Name', name, 0, 'fg full'),
+        mkField('Specification / Description', desc, 1, 'fg full'),
+        mkField('Qty', qty, 2, 'fg'),
+        mkField('Unit Price', price, 3, 'fg', true)
+      );
+
+      card.append(head, grid);
+      list.appendChild(card);
+    });
+  }
+
+  function renderPreviewTerms() {
+    const tbody = $('#termBody');
+    tbody.innerHTML = '';
+    state.terms.forEach((term, idx) => {
+      const [label, text] = term;
+      const tr = document.createElement('tr');
+      tr.dataset.idx = idx;
+
+      const noTd = makeCell('td', '');
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del';
+      delBtn.textContent = '✕';
+      delBtn.title = 'Remove this term';
+      delBtn.onclick = () => removeTerm(idx);
+      const noSpan = document.createElement('span');
+      noSpan.className = 'no';
+      noSpan.textContent = idx + 1;
+      noTd.append(delBtn, noSpan);
+
+      tr.append(noTd, makeCell('td', 'label', label), makeCell('td', 'text', text));
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSidebarTerms() {
+    const list = $('#editTermsList');
+    list.innerHTML = '';
+    $('#termCountBadge').textContent = state.terms.length;
+
+    state.terms.forEach((term, idx) => {
+      const [label, text] = term;
+      const card = document.createElement('div');
+      card.className = 'row-card';
+      card.dataset.idx = idx;
+
+      const head = document.createElement('div');
+      head.className = 'row-card-head';
+      const numBadge = document.createElement('span');
+      numBadge.className = 'row-num';
+      numBadge.textContent = `Term #${idx + 1}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button'; upBtn.className = 'icon-btn'; upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = () => moveTerm(idx, -1);
+
+      const dnBtn = document.createElement('button');
+      dnBtn.type = 'button'; dnBtn.className = 'icon-btn'; dnBtn.textContent = '↓';
+      dnBtn.disabled = idx === state.terms.length - 1;
+      dnBtn.onclick = () => moveTerm(idx, 1);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'icon-btn del-row'; delBtn.textContent = '✕';
+      delBtn.onclick = () => removeTerm(idx);
+
+      actions.append(upBtn, dnBtn, delBtn);
+      head.append(numBadge, actions);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'fgrid';
+
+      const lblField = document.createElement('div');
+      lblField.className = 'fg full';
+      lblField.innerHTML = '<label>Label</label>';
+      const lblInp = document.createElement('input');
+      lblInp.type = 'text';
+      lblInp.placeholder = 'Add text';
+      lblInp.value = label;
+      lblInp.dataset.termIdx = idx;
+      lblInp.dataset.termCol = 0;
+      lblInp.addEventListener('input', () => {
+        state.terms[idx][0] = lblInp.value;
+        const row = $('#termBody').children[idx];
+        if (row) row.querySelector('.label').textContent = lblInp.value;
+        recalcAndLayout();
+      });
+      lblField.appendChild(lblInp);
+
+      const txtField = document.createElement('div');
+      txtField.className = 'fg full';
+      txtField.innerHTML = '<label>Details</label>';
+      const txtInp = document.createElement('textarea');
+      txtInp.rows = 2;
+      txtInp.placeholder = 'Add text';
+      txtInp.value = text;
+      txtInp.dataset.termIdx = idx;
+      txtInp.dataset.termCol = 1;
+      txtInp.addEventListener('input', () => {
+        state.terms[idx][1] = txtInp.value;
+        const row = $('#termBody').children[idx];
+        if (row) row.querySelector('.text').textContent = txtInp.value;
+        recalcAndLayout();
+      });
+      txtField.appendChild(txtInp);
+
+      wrap.append(lblField, txtField);
+      card.append(head, wrap);
+      list.appendChild(card);
+    });
+  }
+
+  function renderAllRowsAndCalc() {
+    renderPreviewItems();
+    renderSidebarItems();
+    renderPreviewTerms();
+    renderSidebarTerms();
+    recalcAndLayout();
+  }
+
+  /* Row Mutations */
+  function addItemRow() {
+    state.items.push(['', '', '', '']);
+    renderPreviewItems();
+    renderSidebarItems();
+    recalcAndLayout();
+  }
+  function removeItem(idx) {
+    state.items.splice(idx, 1);
+    renderPreviewItems();
+    renderSidebarItems();
+    recalcAndLayout();
+  }
+  function moveItem(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= state.items.length) return;
+    [state.items[idx], state.items[target]] = [state.items[target], state.items[idx]];
+    renderPreviewItems();
+    renderSidebarItems();
+    recalcAndLayout();
+  }
+
+  function addTermRow() {
+    state.terms.push(['', '']);
+    renderPreviewTerms();
+    renderSidebarTerms();
+    recalcAndLayout();
+  }
+  function removeTerm(idx) {
+    state.terms.splice(idx, 1);
+    renderPreviewTerms();
+    renderSidebarTerms();
+    recalcAndLayout();
+  }
+  function moveTerm(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= state.terms.length) return;
+    [state.terms[idx], state.terms[target]] = [state.terms[target], state.terms[idx]];
+    renderPreviewTerms();
+    renderSidebarTerms();
+    recalcAndLayout();
+  }
+
+  /* =========================================================
+     CALCULATIONS & AUTOMATIC 2-PAGE OVERFLOW LAYOUT
+  ========================================================= */
+  function overflowsPage1() {
+    const p1 = $('#page1');
+    if (!p1 || p1.clientHeight === 0) return false;
+    const padBottom = parseFloat(getComputedStyle(p1).paddingBottom) || 18;
+    const children = [...p1.children].filter(el => !el.hidden);
+    if (!children.length) return false;
+    const bottomMost = Math.max(...children.map(el => el.offsetTop + el.offsetHeight));
+    return bottomMost > p1.clientHeight - Math.max(10, padBottom - 4);
+  }
+
+  function layout() {
+    const p1 = $('#page1');
+    const p2 = $('#page2');
+    const tail = $('#tail');
+    if (tail.parentElement !== p1) p1.appendChild(tail);
+
+    let msg = '';
+    let level = 'ok';
+
+    if (overflowsPage1()) {
+      p2.prepend(tail);
+      msg = 'Page 1 is full — Bank Details & Signatory automatically moved to Page 2.';
+      level = 'warn';
+    }
+
+    if (overflowsPage1() || p2.scrollHeight > p2.clientHeight + 2) {
+      msg = 'Too much content for 2 A4 pages. Please shorten text or remove a few rows.';
+      level = 'err';
+    }
+
+    const banner = $('#msgBanner');
+    banner.textContent = msg;
+    banner.classList.toggle('err', level === 'err');
+
+    const pill = $('#statusPill');
+    pill.classList.remove('warn', 'err');
+    if (level === 'ok') {
+      pill.textContent = '✓ Fits cleanly on 2 pages';
+    } else if (level === 'warn') {
+      pill.textContent = 'ℹ Bank moved to Page 2';
+      pill.classList.add('warn');
+    } else {
+      pill.textContent = '⚠ Exceeds 2 A4 pages';
+      pill.classList.add('err');
+    }
+
+    return level !== 'err';
+  }
+
+  function recalcAndLayout() {
+    const cur = CURRENCIES[state.currency] || CURRENCIES.INR;
+    let basic = 0;
+
+    $$('#itemBody tr').forEach((tr, i) => {
+      const sr = tr.querySelector('.sr');
+      if (sr) sr.textContent = i + 1;
+      const qtyVal = num(tr.querySelector('.qty').textContent);
+      const priceVal = num(tr.querySelector('.price').textContent);
+      const amt = Math.round(qtyVal * priceVal * 100) / 100;
+      basic += amt;
+      tr.querySelector('.amount').textContent = money(amt);
+
+      const sideCard = $('#editItemsList').children[i];
+      if (sideCard) {
+        const amtBadge = sideCard.querySelector('.row-amt');
+        if (amtBadge) amtBadge.textContent = `${cur.symbol} ${money(amt)}`;
+      }
+    });
+
+    $$('#termBody tr').forEach((tr, i) => {
+      const no = tr.querySelector('.no');
+      if (no) no.textContent = i + 1;
+    });
+
+    const gstPct = num($('#gstRate').textContent);
+    const gst = Math.round(basic * gstPct / 100);
+    const grand = Math.round(basic + gst);
+
+    $('#basic').textContent = money(basic);
+    $('#gstAmt').textContent = money(gst);
+    $('#grand').textContent = `${cur.symbol} ${money(grand)}`;
+    $('#words').textContent = `${cur.unit} ${inWords(grand, cur.indianWords)} Only`;
+
+    layout();
+    saveState();
+  }
+
+  /* =========================================================
+     SUBSCRIPTION PLAN RAZORPAY FLOW
+  ========================================================= */
+  function showPaymentToast(msg, ok = true) {
+    const toast = $('#paymentToast');
+    toast.className = `stage-toast ${ok ? 'ok' : 'err'}`;
+    $('#paymentToastText').textContent = msg;
+    toast.hidden = false;
+  }
+
+  function submitBridgeForm(bridgeUrl, fields) {
+    const form = document.createElement('form');
+    form.method = 'GET';
+    form.action = bridgeUrl;
+    form.style.display = 'none';
+    Object.entries(fields || {}).forEach(([k, v]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = k;
+      input.value = String(v ?? '');
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  function resetPlanButtons() {
+    $$('[data-select-plan]').forEach(btn => {
+      const pid = btn.dataset.selectPlan;
+      if (pid === 'trial' && !trialEligible) {
+        btn.disabled = true;
+        btn.textContent = 'Free Trial Used';
+      } else {
+        btn.disabled = false;
+        btn.textContent = PLAN_BUTTON_LABELS[pid] || 'Select Plan →';
+      }
+    });
+    const trialCard = $('#trialPlanCard');
+    if (trialCard) trialCard.classList.toggle('trial-used', !trialEligible);
+  }
+
+  async function activateFreeTrial() {
+    if (window.location.protocol === 'file:') {
+      showPlanAlert('Please run python app.py and open http://127.0.0.1:5000/ to start the 7-day free trial.', 'error');
+      return;
+    }
+    if (!trialEligible) {
+      showPlanAlert('Your 7-day free trial has already been used. Please choose a paid plan below.', 'error');
+      resetPlanButtons();
+      return;
+    }
+    const btns = $$('[data-select-plan]');
+    btns.forEach(b => { b.disabled = true; });
+    const trialBtn = $('#startTrialBtn');
+    if (trialBtn) trialBtn.textContent = 'Activating Free Trial...';
+    showPlanAlert('');
+
+    try {
+      const res = await fetch('/api/plan/activate-trial', { method: 'POST' });
+      if (res.status === 401) {
+        showScreen('login');
+        showOtpAlert('Your session expired. Please sign in with Email OTP again.', 'error');
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.plan) {
+        trialEligible = false;
+        throw new Error(data.error || 'Could not activate 7-day free trial.');
+      }
+      activePlan = data.plan;
+      expiredPlan = null;
+      trialEligible = false;
+      try { window.history.replaceState({}, '', '/'); } catch (e) {}
+      showScreen('studio');
+      showPaymentToast('7-Day Free Trial activated! Enjoy full access for 7 days.', true);
+    } catch (err) {
+      showPlanAlert(err && err.message ? err.message : 'Could not activate free trial.', 'error');
+    } finally {
+      resetPlanButtons();
+    }
+  }
+
+  async function initiatePlanPayment(planId) {
+    if (planId === 'trial') {
+      await activateFreeTrial();
+      return;
+    }
+    if (window.location.protocol === 'file:') {
+      showPlanAlert('Please run python app.py and open http://127.0.0.1:5000/ to use Razorpay checkout.', 'error');
+      return;
+    }
+    const btns = $$('[data-select-plan]');
+    btns.forEach(b => { b.disabled = true; });
+    const activeBtn = document.querySelector(`[data-select-plan="${planId}"]`);
+    if (activeBtn) activeBtn.textContent = 'Redirecting to Razorpay...';
+    showPlanAlert('');
+
+    try {
+      const returnUrl = window.location.origin + '/payment';
+      const res = await fetch('/api/payment/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan_id: planId,
+          customer_name: state.fields.customer || state.fields.company || '',
+          customer_email: verifiedUserEmail || '',
+          return_url: returnUrl
+        })
+      });
+      if (res.status === 401) {
+        showScreen('login');
+        showOtpAlert('Your session expired. Verify your email with OTP to continue.', 'error');
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not initiate plan payment.');
+      }
+      submitBridgeForm(data.bridge_url, data.fields);
+    } catch (err) {
+      showPlanAlert(err && err.message ? err.message : 'Failed to start plan payment.', 'error');
+      resetPlanButtons();
+    }
+  }
+
+  let pendingBridgeSearch = window.location.search;
+  async function processPaymentBridgeReturn() {
+    if (!pendingBridgeSearch) return false;
+    const params = new URLSearchParams(pendingBridgeSearch);
+    if (params.get('rzp_bridge') !== '1') return false;
+
+    pendingBridgeSearch = '';
+    const cleanPath = window.location.pathname === '/payment' ? '/payment' : '/';
+    try {
+      window.history.replaceState({}, '', cleanPath);
+    } catch (e) {}
+
+    const payload = {
+      status: params.get('status') || '',
+      tx_ref: params.get('tx_ref') || '',
+      amount_paise: params.get('amount_paise') || '',
+      currency: params.get('currency') || 'INR',
+      qno: params.get('qno') || '',
+      payment_id: params.get('payment_id') || '',
+      order_id: params.get('order_id') || '',
+      ts: params.get('ts') || '',
+      bridge_sig: params.get('bridge_sig') || '',
+      error: params.get('error') || ''
+    };
+
+    try {
+      const res = await fetch('/api/payment/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Payment verification failed.');
+      }
+      const pay = data.payment;
+
+      if (typeof data.trial_eligible === 'boolean') trialEligible = data.trial_eligible;
+      if (data.plan) {
+        activePlan = data.plan;
+        expiredPlan = null;
+        trialEligible = false;
+        try { window.history.replaceState({}, '', '/'); } catch (e) {}
+        showScreen('studio');
+        showPaymentToast(`${data.plan.name} activated! Payment ID: ${pay.payment_id}`, true);
+        return true;
+      }
+
+      if (data.expired_plan) expiredPlan = data.expired_plan;
+      showScreen('payment');
+      showPlanAlert(pay.error || `Payment ${pay.status}. Please select a plan to continue.`, 'error');
+    } catch (err) {
+      showScreen('payment');
+      showPlanAlert(err && err.message ? err.message : 'Could not verify returned payment.', 'error');
+    }
+    return true;
+  }
+
+  /* =========================================================
+     ZOOM & PREVIEW SCALING
+  ========================================================= */
+  function applyZoom() {
+    const stage = $('#previewStage');
+    const pages = $('#pages');
+    const box = $('#scaleBox');
+    const availW = Math.max(320, stage.clientWidth - 48);
+
+    if (zoomState.mode === 'fit') {
+      zoomState.scale = Math.min(1, Math.max(0.42, +(availW / 794).toFixed(3)));
+    }
+    const s = zoomState.scale;
+    pages.style.transform = `scale(${s})`;
+    const totalH = pages.scrollHeight;
+    box.style.width = `${Math.round(794 * s)}px`;
+    box.style.height = `${Math.round(totalH * s)}px`;
+    $('#zoomPct').textContent = `${Math.round(s * 100)}%`;
+  }
+
+  /* =========================================================
+     PDF DOWNLOAD
+  ========================================================= */
+  async function downloadPDF() {
+    if (!(await verifyServerSubscription(true))) return;
+    if (!window.html2canvas || !window.jspdf) {
+      if (confirm('PDF export libraries could not load (check internet connection). Open Browser Print / Save as PDF instead?')) {
+        window.print();
+      }
+      return;
+    }
+    if (!layout()) {
+      alert($('#msgBanner').textContent || 'Content exceeds 2 A4 pages. Please shorten text before exporting.');
+      return;
+    }
+
+    const btn = $('#downloadBtn');
+    btn.disabled = true;
+    btn.textContent = 'Generating PDF...';
+    if (document.activeElement) document.activeElement.blur();
+
+    const stage = $('#previewStage');
+    const prevScroll = stage.scrollTop;
+    const pagesWrap = $('#pages');
+    const scaleBox = $('#scaleBox');
+
+    document.body.classList.add('exporting');
+    pagesWrap.style.transform = 'none';
+    scaleBox.style.width = '794px';
+    scaleBox.style.height = 'auto';
+    stage.scrollTop = 0;
+
+    try {
+      await document.fonts.ready;
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+      const pages = $$('.page');
+      for (let i = 0; i < pages.length; i++) {
+        pages[i].style.boxShadow = 'none';
+        const canvas = await html2canvas(pages[i], {
+          scale: 2.5,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: pages[i].scrollWidth,
+          windowHeight: pages[i].scrollHeight
+        });
+        pages[i].style.boxShadow = '';
+        if (i > 0) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+      }
+      const qNo = (state.fields.qno || 'new').replace(/[^\w-]+/g, '_') || 'new';
+      const coSlug = (state.fields.company || 'Quotation').split('\n')[0].trim().replace(/[^\w-]+/g, '_') || 'Quotation';
+      pdf.save(`${coSlug}_Quotation_${qNo}.pdf`);
+    } catch (err) {
+      alert('Could not generate PDF: ' + (err && err.message ? err.message : err));
+    } finally {
+      document.body.classList.remove('exporting');
+      applyZoom();
+      stage.scrollTop = prevScroll;
+      btn.disabled = false;
+      btn.textContent = '⬇ Download PDF';
+    }
+  }
+
+  /* =========================================================
+     WIRE STUDIO EVENTS
+  ========================================================= */
+  function initStudioEvents() {
+    // Sidebar tabs
+    $$('.stab').forEach(tabBtn => {
+      tabBtn.onclick = () => {
+        $$('.stab').forEach(b => {
+          const on = b === tabBtn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        const target = tabBtn.dataset.tab;
+        $('#tab-edit').hidden = target !== 'edit';
+        $('#tab-templates').hidden = target !== 'templates';
+        $('#tab-guide').hidden = target !== 'guide';
+      };
+    });
+
+    // Mobile sidebar drawer (handles both Quotation Builder and Edit PDF workspaces)
+    $('#toggleSidebarBtn').onclick = () => {
+      const targetSidebar = appMode === 'pdf' ? $('#pdfSidebar') : $('#sidebar');
+      if (targetSidebar) targetSidebar.classList.toggle('open');
+    };
+
+    // Quick guide collapse toggle
+    $('#qgToggleHead').onclick = () => {
+      const list = $('#qgList');
+      const hidden = !list.hidden;
+      list.hidden = hidden;
+      $('#qgToggleBtn').textContent = hidden ? 'Show' : 'Hide';
+    };
+
+    // Left sidebar scalar field inputs -> preview
+    $$('[data-edit]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.dataset.edit;
+        state.fields[k] = inp.value;
+        const previewEl = $(`[data-k="${k}"]`);
+        if (previewEl) previewEl.textContent = inp.value;
+        if (k === 'company' && state.logoMode !== 'custom') renderLogo();
+        recalcAndLayout();
+      });
+    });
+
+    // Direct A4 preview inline editing -> state + left sidebar
+    $('#pages').addEventListener('input', e => {
+      const target = e.target;
+      if (target.isContentEditable && target.innerHTML === '<br>') {
+        target.innerHTML = '';
+      }
+      const kEl = target.closest('[data-k]');
+      if (kEl) {
+        const k = kEl.dataset.k;
+        const val = readText(kEl);
+        state.fields[k] = val;
+        const sideInp = $(`[data-edit="${k}"]`);
+        if (sideInp) sideInp.value = val;
+        if (k === 'company' && state.logoMode !== 'custom') renderLogo();
+        recalcAndLayout();
+        return;
+      }
+
+      const itemRow = target.closest('#itemBody tr');
+      if (itemRow) {
+        const idx = [...$('#itemBody').children].indexOf(itemRow);
+        if (idx >= 0) {
+          const vals = ['.name', '.desc', '.qty', '.price'].map(s => readText(itemRow.querySelector(s)));
+          state.items[idx] = vals;
+          const sideCard = $('#editItemsList').children[idx];
+          if (sideCard) {
+            vals.forEach((v, col) => {
+              const inp = sideCard.querySelector(`[data-item-col="${col}"]`);
+              if (inp && document.activeElement !== inp) inp.value = v;
+            });
+          }
+          recalcAndLayout();
+        }
+        return;
+      }
+
+      const termRow = target.closest('#termBody tr');
+      if (termRow) {
+        const idx = [...$('#termBody').children].indexOf(termRow);
+        if (idx >= 0) {
+          const vals = ['.label', '.text'].map(s => readText(termRow.querySelector(s)));
+          state.terms[idx] = vals;
+          const sideCard = $('#editTermsList').children[idx];
+          if (sideCard) {
+            vals.forEach((v, col) => {
+              const inp = sideCard.querySelector(`[data-term-col="${col}"]`);
+              if (inp && document.activeElement !== inp) inp.value = v;
+            });
+          }
+          recalcAndLayout();
+        }
+      }
+    });
+
+    // Plain-text paste interception on contenteditable
+    $('#pages').addEventListener('paste', e => {
+      if (!e.target.isContentEditable) return;
+      e.preventDefault();
+      const plain = (e.clipboardData || window.clipboardData).getData('text/plain');
+      if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+        document.execCommand('insertText', false, plain);
+      } else {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          sel.deleteFromDocument();
+          sel.getRangeAt(0).insertNode(document.createTextNode(plain));
+        }
+      }
+    });
+
+    // Format unit price on blur inside A4 table
+    $('#pages').addEventListener('focusout', e => {
+      if (e.target.classList.contains('price')) {
+        const raw = e.target.textContent.trim();
+        const formatted = raw === '' ? '' : money(num(raw));
+        e.target.textContent = formatted;
+        const row = e.target.closest('tr');
+        const idx = row ? [...$('#itemBody').children].indexOf(row) : -1;
+        if (idx >= 0) {
+          state.items[idx][3] = formatted;
+          const sideInp = $('#editItemsList').children[idx]?.querySelector('[data-item-col="3"]');
+          if (sideInp) sideInp.value = formatted;
+        }
+        recalcAndLayout();
+      }
+    });
+
+    // Template selection
+    $('#quickTemplateSelect').onchange = e => applyTemplate(e.target.value, true);
+    $$('#templateGallery .tpl-card').forEach(card => {
+      card.onclick = () => applyTemplate(card.dataset.tpl, true);
+    });
+
+    // Color swatches & custom color picker
+    $$('#accentSwatches .swatch').forEach(btn => {
+      btn.onclick = () => {
+        state.accent = btn.dataset.color;
+        applyAccentVariables(state.accent);
+        if (state.logoMode === 'monogram') renderLogo();
+        saveState();
+      };
+    });
+    $('#customAccentInput').oninput = e => {
+      state.accent = e.target.value;
+      applyAccentVariables(state.accent);
+      if (state.logoMode === 'monogram') renderLogo();
+      saveState();
+    };
+
+    // Mantra toggle (synced across Edit & Templates tabs)
+    const setMantra = checked => {
+      state.showMantra = checked;
+      applyMantraVisibility();
+      layout();
+      applyZoom();
+      saveState();
+    };
+    $('#toggleMantraInput').onchange = e => setMantra(e.target.checked);
+    $('#toggleMantraTplInput').onchange = e => setMantra(e.target.checked);
+
+    // Logo Upload & Presets
+    $('#logoUploadInput').onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('Please choose a logo image smaller than 1.5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customLogo = String(reader.result || '');
+        state.logoMode = 'custom';
+        renderLogo();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    };
+    $('#useAutoMonogramBtn').onclick = () => { state.logoMode = 'monogram'; renderLogo(); saveState(); };
+    $('#useDefaultLogoBtn').onclick = () => { state.logoMode = 'diamond'; renderLogo(); saveState(); };
+
+    // Currency & Today date
+    $('#currencySelect').onchange = e => {
+      state.currency = e.target.value;
+      applyCurrencyDisplay();
+      renderSidebarItems();
+      recalcAndLayout();
+    };
+    $('#todayDateBtn').onclick = () => {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const formatted = `${dd}/${mm}/${yyyy}`;
+      state.fields.qdate = formatted;
+      $('[data-k="qdate"]').textContent = formatted;
+      $('[data-edit="qdate"]').value = formatted;
+      saveState();
+    };
+
+    // Add Item / Add Term buttons
+    $('#addItemSide').onclick = addItemRow;
+    $('#addTermSide').onclick = addTermRow;
+
+    // Plan page buttons (7-day free trial + Razorpay paid plans)
+    $$('[data-select-plan]').forEach(btn => {
+      btn.onclick = () => initiatePlanPayment(btn.dataset.selectPlan);
+    });
+    $('#planBackBtn').onclick = () => {
+      if (!isActivePlanValid()) {
+        enforceExpiredPlanRedirect(expiredPlan || activePlan);
+        return;
+      }
+      try { window.history.pushState({}, '', '/'); } catch (e) {}
+      showScreen('studio');
+    };
+    $('#planLogoutBtn').onclick = lockStudio;
+
+    // Zoom Controls
+    $('#zoomOutBtn').onclick = () => {
+      zoomState.mode = 'manual';
+      zoomState.scale = Math.max(0.45, +(zoomState.scale - 0.1).toFixed(2));
+      applyZoom();
+    };
+    $('#zoomInBtn').onclick = () => {
+      zoomState.mode = 'manual';
+      zoomState.scale = Math.min(1.3, +(zoomState.scale + 0.1).toFixed(2));
+      applyZoom();
+    };
+    $('#zoomFitBtn').onclick = () => {
+      zoomState.mode = 'fit';
+      applyZoom();
+    };
+    window.addEventListener('resize', () => {
+      if (appMode === 'pdf') applyPdfZoom();
+      else applyZoom();
+    });
+
+    $('#closePayToastBtn').onclick = () => { $('#paymentToast').hidden = true; };
+
+    $('#printBtn').onclick = async () => {
+      if (!(await verifyServerSubscription(true))) return;
+      if (!layout() && !confirm('Content currently exceeds 2 A4 pages. Print anyway?')) return;
+      window.print();
+    };
+    $('#downloadBtn').onclick = downloadPDF;
+    $('#resetBtn').onclick = () => {
+      if (!confirm('Clear all fields and reset to the empty quotation template?')) return;
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      location.reload();
+    };
+
+    initPdfEditor();
+  }
+
+  /* =========================================================
+     EDIT PDF MODE: UPLOAD, INLINE + SIDEBAR EDITING, EXPORT
+  ========================================================= */
+  const PDF_BASE_SCALE = 2; // Matches backend Matrix(2, 2) rendered PNG coordinates
+  let appMode = 'builder';
+  let pdfAddSeq = 1;
+  const pdfState = {
+    docId: null,
+    filename: '',
+    pageCount: 0,
+    pages: [],
+    blocks: [],
+    additions: [],
+    selectedId: null,
+    zoomMode: 'fit',
+    zoomFactor: 1
+  };
+
+  function showPdfBanner(msg, type = 'ok') {
+    const box = $('#pdfStageBanner');
+    if (!msg) {
+      box.hidden = true;
+      $('#pdfStageBannerText').textContent = '';
+      return;
+    }
+    box.className = `pdf-stage-msg ${type === 'err' ? 'err' : 'ok'}`;
+    $('#pdfStageBannerText').textContent = msg;
+    box.hidden = false;
+  }
+
+  function switchAppMode(mode) {
+    if (!isActivePlanValid()) {
+      enforceExpiredPlanRedirect(expiredPlan || activePlan);
+      return;
+    }
+    appMode = mode === 'pdf' ? 'pdf' : 'builder';
+    const isPdf = appMode === 'pdf';
+    $('#modeTabBuilder').classList.toggle('active', !isPdf);
+    $('#modeTabBuilder').setAttribute('aria-selected', !isPdf ? 'true' : 'false');
+    $('#modeTabPdf').classList.toggle('active', isPdf);
+    $('#modeTabPdf').setAttribute('aria-selected', isPdf ? 'true' : 'false');
+
+    $('#builderWorkspace').hidden = isPdf;
+    $('#pdfWorkspace').hidden = !isPdf;
+    $('#statusPill').hidden = isPdf;
+    $('#pdfStatusPill').hidden = !isPdf;
+    $('#builderTopActions').hidden = isPdf;
+    $('#pdfTopActions').hidden = !isPdf;
+
+    $('#sidebar').classList.remove('open');
+    $('#pdfSidebar').classList.remove('open');
+
+    requestAnimationFrame(() => {
+      if (isPdf) {
+        if (pdfState.pages.length) applyPdfZoom();
+      } else {
+        applyZoom();
+      }
+    });
+  }
+
+  function isPdfBlockModified(b) {
+    return !!(
+      b.deleted ||
+      b.text !== b.orig_text ||
+      Number(b.size) !== Number(b.orig_size) ||
+      (b.color || '').toLowerCase() !== (b.orig_color || '').toLowerCase() ||
+      !!b.bold !== !!b.orig_bold
+    );
+  }
+
+  function updatePdfStatus() {
+    const pill = $('#pdfStatusPill');
+    if (!pdfState.docId) {
+      pill.className = 'status-pill';
+      pill.textContent = 'Upload a PDF to begin';
+      $('#pdfDocMeta').textContent = 'No PDF loaded';
+      $('#pdfDocMeta').classList.remove('loaded');
+      return;
+    }
+    const modCount = pdfState.blocks.filter(isPdfBlockModified).length + pdfState.additions.length;
+    pill.className = modCount ? 'status-pill warn' : 'status-pill';
+    pill.textContent = modCount
+      ? `${pdfState.pageCount} pg · ${modCount} change${modCount === 1 ? '' : 's'}`
+      : `${pdfState.pageCount} page${pdfState.pageCount === 1 ? '' : 's'} ready`;
+    $('#pdfDocMeta').textContent = `${pdfState.filename} (${pdfState.pageCount}p)`;
+    $('#pdfDocMeta').classList.add('loaded');
+  }
+
+  function setPdfControlsEnabled(enabled) {
+    $('#pdfDownloadBtn').disabled = !enabled;
+    $('#pdfTargetPageSelect').disabled = !enabled;
+    $('#pdfAddTextBtn').disabled = !enabled;
+    $('#pdfAddWhiteoutBtn').disabled = !enabled;
+    $('#pdfReplaceAllBtn').disabled = !enabled;
+    $('#pdfResetEditsBtn').disabled = !enabled;
+    $('#pdfFilterPage').disabled = !enabled;
+    $('#pdfSearchBlocks').disabled = !enabled;
+  }
+
+  function applyPdfZoom() {
+    if (!pdfState.pages.length) {
+      $('#pdfZoomPct').textContent = '100%';
+      return;
+    }
+    const stage = $('#pdfStage');
+    const availW = Math.max(320, (stage.clientWidth || 800) - 52);
+    const maxPtW = Math.max(...pdfState.pages.map(p => p.width), 595);
+    const cssPxAt100 = maxPtW * (4 / 3);
+    if (pdfState.zoomMode === 'fit') {
+      pdfState.zoomFactor = Math.min(1.25, Math.max(0.42, +(availW / cssPxAt100).toFixed(3)));
+    }
+    const pxPerPt = (4 / 3) * pdfState.zoomFactor;
+    const sheetScale = pxPerPt / PDF_BASE_SCALE;
+
+    $$('#pdfPagesWrap .pdf-page-sizer').forEach(sizer => {
+      const ptW = parseFloat(sizer.dataset.ptW) || 595;
+      const ptH = parseFloat(sizer.dataset.ptH) || 842;
+      sizer.style.width = `${Math.round(ptW * pxPerPt)}px`;
+      sizer.style.height = `${Math.round(ptH * pxPerPt)}px`;
+      const sheet = sizer.querySelector('.pdf-page-sheet');
+      if (sheet) sheet.style.transform = `scale(${sheetScale.toFixed(5)})`;
+    });
+    $('#pdfZoomPct').textContent = `${Math.round(pdfState.zoomFactor * 100)}%`;
+  }
+
+  function findBlockOverlayEl(blockId) {
+    return document.querySelector(`.pdf-text-item[data-block-id="${CSS.escape(blockId)}"]`);
+  }
+
+  function findBlockCardEl(blockId) {
+    return document.querySelector(`.pdf-card[data-card-block-id="${CSS.escape(blockId)}"]`);
+  }
+
+  function findAddOverlayEl(addId) {
+    return document.querySelector(`.pdf-add-box[data-add-id="${CSS.escape(addId)}"]`);
+  }
+
+  function findAddCardEl(addId) {
+    return document.querySelector(`.pdf-card[data-card-add-id="${CSS.escape(addId)}"]`);
+  }
+
+  function selectPdfItem(itemId, scrollCanvas = false) {
+    pdfState.selectedId = itemId;
+    $$('#pdfPagesWrap .is-selected, #pdfPagesWrap .selected').forEach(el => el.classList.remove('is-selected', 'selected'));
+    $$('#pdfWorkspace .pdf-card.selected').forEach(el => el.classList.remove('selected'));
+
+    if (!itemId) return;
+    const overlayEl = findBlockOverlayEl(itemId) || findAddOverlayEl(itemId);
+    if (overlayEl) {
+      overlayEl.classList.add('is-selected', 'selected');
+      if (scrollCanvas) overlayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const cardEl = findBlockCardEl(itemId) || findAddCardEl(itemId);
+    if (cardEl) cardEl.classList.add('selected');
+  }
+
+  function syncBlockVisual(block) {
+    const mod = isPdfBlockModified(block);
+    const wrap = findBlockOverlayEl(block.id);
+    if (wrap) {
+      wrap.classList.toggle('is-edited', mod && !block.deleted);
+      wrap.classList.toggle('is-deleted', !!block.deleted);
+      wrap.style.setProperty('--pdf-fg', block.color || '#0f172a');
+      wrap.style.setProperty('--pdf-bg', block.bg_color || '#ffffff');
+      const editEl = wrap.querySelector('.pdf-text-edit');
+      if (editEl) {
+        editEl.style.fontSize = `${Math.max(6, Number(block.size) || 11) * PDF_BASE_SCALE}px`;
+        editEl.style.fontWeight = block.bold ? '700' : '400';
+        editEl.style.color = '';
+        if (document.activeElement !== editEl && editEl.textContent !== block.text) {
+          editEl.textContent = block.text;
+        }
+      }
+      const delBtn = wrap.querySelector('.pdf-item-del');
+      if (delBtn) {
+        delBtn.textContent = block.deleted ? '↺' : '✕';
+        delBtn.title = block.deleted ? 'Restore text line' : 'Remove text line';
+      }
+    }
+
+    const card = findBlockCardEl(block.id);
+    if (card) {
+      card.classList.toggle('edited', mod && !block.deleted);
+      card.classList.toggle('deleted', !!block.deleted);
+      const badge = card.querySelector('.pdf-state-badge');
+      if (badge) {
+        if (block.deleted) {
+          badge.className = 'pdf-badge del pdf-state-badge';
+          badge.textContent = 'Removed';
+        } else if (mod) {
+          badge.className = 'pdf-badge mod pdf-state-badge';
+          badge.textContent = 'Modified';
+        } else {
+          badge.className = 'pdf-badge pdf-state-badge';
+          badge.textContent = 'Original';
+        }
+      }
+      const ta = card.querySelector('textarea');
+      if (ta) {
+        ta.disabled = !!block.deleted;
+        if (document.activeElement !== ta && ta.value !== block.text) {
+          ta.value = block.text;
+        }
+      }
+      const sizeInp = card.querySelector('[data-field="size"]');
+      if (sizeInp && document.activeElement !== sizeInp) sizeInp.value = block.size;
+      const colorInp = card.querySelector('[data-field="color"]');
+      if (colorInp && document.activeElement !== colorInp) colorInp.value = block.color;
+      const boldInp = card.querySelector('[data-field="bold"]');
+      if (boldInp) boldInp.checked = !!block.bold;
+      const delToggleBtn = card.querySelector('[data-action="toggle-del"]');
+      if (delToggleBtn) delToggleBtn.textContent = block.deleted ? 'Restore' : 'Delete';
+    }
+    updatePdfStatus();
+  }
+
+  function syncAddVisual(add) {
+    const box = findAddOverlayEl(add.id);
+    if (box) {
+      box.classList.toggle('whiteout', !!add.whiteout);
+      box.style.left = `${add.x * PDF_BASE_SCALE}px`;
+      box.style.top = `${add.y * PDF_BASE_SCALE}px`;
+      box.style.width = `${add.width * PDF_BASE_SCALE}px`;
+      box.style.height = `${add.height * PDF_BASE_SCALE}px`;
+      box.style.setProperty('--pdf-box-bg', add.bg_color || '#ffffff');
+      const txtEl = box.querySelector('.pdf-add-text');
+      if (txtEl) {
+        txtEl.style.fontSize = `${Math.max(6, Number(add.size) || 12) * PDF_BASE_SCALE}px`;
+        txtEl.style.color = add.color || '#0f172a';
+        txtEl.style.fontWeight = add.bold ? '700' : '400';
+        if (document.activeElement !== txtEl && txtEl.textContent !== add.text) {
+          txtEl.textContent = add.text;
+        }
+      }
+    }
+
+    const card = findAddCardEl(add.id);
+    if (card) {
+      const ta = card.querySelector('textarea');
+      if (ta && document.activeElement !== ta && ta.value !== add.text) ta.value = add.text;
+      const whiteChk = card.querySelector('[data-field="whiteout"]');
+      if (whiteChk) whiteChk.checked = !!add.whiteout;
+      const badge = card.querySelector('.pdf-type-badge');
+      if (badge) badge.textContent = add.whiteout ? 'Whiteout' : 'Text';
+    }
+    updatePdfStatus();
+  }
+
+  function createBlockOverlayEl(block) {
+    const [x0, y0, x1, y1] = block.bbox;
+    const item = document.createElement('div');
+    item.className = 'pdf-text-item';
+    item.dataset.blockId = block.id;
+    item.style.left = `${x0 * PDF_BASE_SCALE}px`;
+    item.style.top = `${y0 * PDF_BASE_SCALE}px`;
+    item.style.minWidth = `${Math.max(18, (x1 - x0) * PDF_BASE_SCALE)}px`;
+    item.style.minHeight = `${Math.max(14, (y1 - y0) * PDF_BASE_SCALE)}px`;
+    item.style.setProperty('--pdf-fg', block.color || '#0f172a');
+    item.style.setProperty('--pdf-bg', block.bg_color || '#ffffff');
+
+    const editEl = document.createElement('div');
+    editEl.className = 'pdf-text-edit';
+    editEl.contentEditable = 'true';
+    editEl.spellcheck = false;
+    editEl.style.fontSize = `${Math.max(6, Number(block.size) || 11) * PDF_BASE_SCALE}px`;
+    editEl.style.fontWeight = block.bold ? '700' : '400';
+    editEl.textContent = block.text;
+
+    editEl.addEventListener('focus', () => selectPdfItem(block.id));
+    editEl.addEventListener('input', () => {
+      block.text = editEl.innerText.replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\n+$/, '');
+      syncBlockVisual(block);
+    });
+    editEl.addEventListener('keydown', e => {
+      if (e.key === 'Escape') editEl.blur();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'pdf-item-del';
+    delBtn.textContent = block.deleted ? '↺' : '✕';
+    delBtn.title = block.deleted ? 'Restore text line' : 'Remove text line';
+    delBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      block.deleted = !block.deleted;
+      syncBlockVisual(block);
+    });
+
+    item.appendChild(editEl);
+    item.appendChild(delBtn);
+    if (isPdfBlockModified(block) && !block.deleted) item.classList.add('is-edited');
+    if (block.deleted) item.classList.add('is-deleted');
+    return item;
+  }
+
+  function attachAddDragHandlers(box, dragHandle, resizeHandle, add) {
+    dragHandle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectPdfItem(add.id);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = add.x;
+      const origY = add.y;
+      const page = pdfState.pages[add.page_idx] || { width: 595, height: 842 };
+
+      const onMove = ev => {
+        const pxPerPt = (4 / 3) * pdfState.zoomFactor;
+        add.x = Math.max(0, Math.min(page.width - Math.max(24, add.width), +(origX + (ev.clientX - startX) / pxPerPt).toFixed(1)));
+        add.y = Math.max(0, Math.min(page.height - Math.max(18, add.height), +(origY + (ev.clientY - startY) / pxPerPt).toFixed(1)));
+        box.style.left = `${add.x * PDF_BASE_SCALE}px`;
+        box.style.top = `${add.y * PDF_BASE_SCALE}px`;
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    resizeHandle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectPdfItem(add.id);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origW = add.width;
+      const origH = add.height;
+      const page = pdfState.pages[add.page_idx] || { width: 595, height: 842 };
+
+      const onMove = ev => {
+        const pxPerPt = (4 / 3) * pdfState.zoomFactor;
+        add.width = Math.max(36, Math.min(page.width - add.x, +(origW + (ev.clientX - startX) / pxPerPt).toFixed(1)));
+        add.height = Math.max(20, Math.min(page.height - add.y, +(origH + (ev.clientY - startY) / pxPerPt).toFixed(1)));
+        box.style.width = `${add.width * PDF_BASE_SCALE}px`;
+        box.style.height = `${add.height * PDF_BASE_SCALE}px`;
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  }
+
+  function createAdditionOverlayEl(add) {
+    const box = document.createElement('div');
+    box.className = `pdf-add-box${add.whiteout ? ' whiteout' : ''}`;
+    box.dataset.addId = add.id;
+    box.style.left = `${add.x * PDF_BASE_SCALE}px`;
+    box.style.top = `${add.y * PDF_BASE_SCALE}px`;
+    box.style.width = `${add.width * PDF_BASE_SCALE}px`;
+    box.style.height = `${add.height * PDF_BASE_SCALE}px`;
+    box.style.setProperty('--pdf-box-bg', add.bg_color || '#ffffff');
+
+    const bar = document.createElement('div');
+    bar.className = 'pdf-add-bar';
+    const drag = document.createElement('span');
+    drag.className = 'pdf-add-drag';
+    drag.textContent = '⠿ Move';
+    drag.title = 'Drag to reposition';
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'pdf-add-del';
+    del.textContent = '✕';
+    del.title = 'Delete box';
+    del.addEventListener('click', e => {
+      e.stopPropagation();
+      removePdfAddition(add.id);
+    });
+    bar.appendChild(drag);
+    bar.appendChild(del);
+
+    const textEl = document.createElement('div');
+    textEl.className = 'pdf-add-text';
+    textEl.contentEditable = 'true';
+    textEl.spellcheck = false;
+    textEl.style.fontSize = `${Math.max(6, Number(add.size) || 12) * PDF_BASE_SCALE}px`;
+    textEl.style.color = add.color || '#0f172a';
+    textEl.style.fontWeight = add.bold ? '700' : '400';
+    textEl.textContent = add.text;
+    textEl.addEventListener('focus', () => selectPdfItem(add.id));
+    textEl.addEventListener('input', () => {
+      add.text = textEl.innerText.replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\n+$/, '');
+      syncAddVisual(add);
+    });
+
+    const resizeHandle = document.createElement('div');
+    resizeHandle.className = 'pdf-add-resize';
+    resizeHandle.title = 'Drag corner to resize';
+
+    attachAddDragHandlers(box, drag, resizeHandle, add);
+    box.appendChild(bar);
+    box.appendChild(textEl);
+    box.appendChild(resizeHandle);
+    return box;
+  }
+
+  function renderPdfPages() {
+    const wrap = $('#pdfPagesWrap');
+    wrap.innerHTML = '';
+
+    pdfState.pages.forEach(page => {
+      const pageBlock = document.createElement('div');
+      pageBlock.className = 'pdf-page-block';
+
+      const label = document.createElement('div');
+      label.className = 'pdf-page-label';
+      label.textContent = `Page ${page.index + 1} of ${pdfState.pageCount} (${Math.round(page.width)} × ${Math.round(page.height)} pt)`;
+
+      const sizer = document.createElement('div');
+      sizer.className = 'pdf-page-sizer';
+      sizer.dataset.ptW = String(page.width);
+      sizer.dataset.ptH = String(page.height);
+
+      const sheet = document.createElement('div');
+      sheet.className = 'pdf-page-sheet';
+      sheet.style.width = `${page.width * PDF_BASE_SCALE}px`;
+      sheet.style.height = `${page.height * PDF_BASE_SCALE}px`;
+
+      const img = document.createElement('img');
+      img.className = 'pdf-bg-img';
+      img.src = page.image;
+      img.alt = `PDF Page ${page.index + 1}`;
+      img.draggable = false;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'pdf-overlay-layer';
+      overlay.dataset.pageIdx = String(page.index);
+
+      pdfState.blocks.filter(b => b.page_idx === page.index).forEach(b => {
+        overlay.appendChild(createBlockOverlayEl(b));
+      });
+      pdfState.additions.filter(a => a.page_idx === page.index).forEach(a => {
+        overlay.appendChild(createAdditionOverlayEl(a));
+      });
+
+      sheet.appendChild(img);
+      sheet.appendChild(overlay);
+      sizer.appendChild(sheet);
+      pageBlock.appendChild(label);
+      pageBlock.appendChild(sizer);
+      wrap.appendChild(pageBlock);
+    });
+
+    applyPdfZoom();
+  }
+
+  function renderPdfSidebarAdditions() {
+    const list = $('#pdfAddList');
+    list.innerHTML = '';
+    $('#pdfAddCount').textContent = String(pdfState.additions.length);
+
+    if (!pdfState.additions.length) {
+      const empty = document.createElement('div');
+      empty.className = 'pdf-empty-note';
+      empty.textContent = 'No added boxes yet. Click "+ Add Text" or "+ Whiteout & Replace" above.';
+      list.appendChild(empty);
+      return;
+    }
+
+    pdfState.additions.forEach((add, idx) => {
+      const card = document.createElement('div');
+      card.className = `pdf-card${pdfState.selectedId === add.id ? ' selected' : ''}`;
+      card.dataset.cardAddId = add.id;
+
+      const head = document.createElement('div');
+      head.className = 'pdf-card-head';
+      const pBadge = document.createElement('span');
+      pBadge.className = 'pdf-badge add';
+      pBadge.textContent = `Page ${add.page_idx + 1} · #${idx + 1}`;
+      const tBadge = document.createElement('span');
+      tBadge.className = 'pdf-badge pdf-type-badge';
+      tBadge.textContent = add.whiteout ? 'Whiteout' : 'Text';
+
+      const focusBtn = document.createElement('button');
+      focusBtn.type = 'button';
+      focusBtn.className = 'mini-btn';
+      focusBtn.style.marginLeft = 'auto';
+      focusBtn.textContent = 'Locate';
+      focusBtn.onclick = () => selectPdfItem(add.id, true);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-btn danger';
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = () => removePdfAddition(add.id);
+
+      head.append(pBadge, tBadge, focusBtn, delBtn);
+
+      const ta = document.createElement('textarea');
+      ta.value = add.text;
+      ta.placeholder = 'Enter text...';
+      ta.onfocus = () => selectPdfItem(add.id);
+      ta.oninput = () => {
+        add.text = ta.value;
+        syncAddVisual(add);
+      };
+
+      const styleRow = document.createElement('div');
+      styleRow.className = 'pdf-style-row';
+
+      const sizeLbl = document.createElement('span');
+      sizeLbl.textContent = 'Size';
+      const sizeInp = document.createElement('input');
+      sizeInp.type = 'number';
+      sizeInp.min = '6';
+      sizeInp.max = '72';
+      sizeInp.value = String(add.size);
+      sizeInp.oninput = () => {
+        add.size = Math.max(6, Math.min(72, parseFloat(sizeInp.value) || 12));
+        syncAddVisual(add);
+      };
+
+      const colorInp = document.createElement('input');
+      colorInp.type = 'color';
+      colorInp.value = add.color || '#0f172a';
+      colorInp.title = 'Text color';
+      colorInp.oninput = () => {
+        add.color = colorInp.value;
+        syncAddVisual(add);
+      };
+
+      const boldChkLbl = document.createElement('label');
+      boldChkLbl.className = 'pdf-chk';
+      const boldChk = document.createElement('input');
+      boldChk.type = 'checkbox';
+      boldChk.checked = !!add.bold;
+      boldChk.onchange = () => {
+        add.bold = boldChk.checked;
+        syncAddVisual(add);
+      };
+      boldChkLbl.append(boldChk, document.createTextNode('Bold'));
+
+      const whiteChkLbl = document.createElement('label');
+      whiteChkLbl.className = 'pdf-chk';
+      const whiteChk = document.createElement('input');
+      whiteChk.type = 'checkbox';
+      whiteChk.dataset.field = 'whiteout';
+      whiteChk.checked = !!add.whiteout;
+      whiteChk.onchange = () => {
+        add.whiteout = whiteChk.checked;
+        syncAddVisual(add);
+      };
+      whiteChkLbl.append(whiteChk, document.createTextNode('Whiteout'));
+
+      styleRow.append(sizeLbl, sizeInp, colorInp, boldChkLbl, whiteChkLbl);
+      card.append(head, ta, styleRow);
+      list.appendChild(card);
+    });
+  }
+
+  function renderPdfSidebarBlocks() {
+    const list = $('#pdfBlocksList');
+    list.innerHTML = '';
+    $('#pdfBlockCount').textContent = String(pdfState.blocks.length);
+
+    if (!pdfState.docId) {
+      const empty = document.createElement('div');
+      empty.className = 'pdf-empty-note';
+      empty.textContent = 'Upload a PDF to inspect and edit extracted text lines.';
+      list.appendChild(empty);
+      return;
+    }
+
+    const pageFilter = $('#pdfFilterPage').value;
+    const query = ($('#pdfSearchBlocks').value || '').trim().toLowerCase();
+    const filtered = pdfState.blocks.filter(b => {
+      if (pageFilter !== 'all' && String(b.page_idx) !== pageFilter) return false;
+      if (query && !b.text.toLowerCase().includes(query) && !b.orig_text.toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'pdf-empty-note';
+      empty.textContent = pdfState.blocks.length === 0
+        ? 'No selectable text detected (scanned/image PDF). Use "+ Add Text" or "+ Whiteout & Replace" above.'
+        : 'No text lines match the current filter.';
+      list.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(block => {
+      const mod = isPdfBlockModified(block);
+      const card = document.createElement('div');
+      card.className = `pdf-card${mod && !block.deleted ? ' edited' : ''}${block.deleted ? ' deleted' : ''}${pdfState.selectedId === block.id ? ' selected' : ''}`;
+      card.dataset.cardBlockId = block.id;
+
+      const head = document.createElement('div');
+      head.className = 'pdf-card-head';
+
+      const pBadge = document.createElement('span');
+      pBadge.className = 'pdf-badge';
+      pBadge.textContent = `P${block.page_idx + 1}`;
+
+      const sBadge = document.createElement('span');
+      sBadge.className = `pdf-badge pdf-state-badge${block.deleted ? ' del' : mod ? ' mod' : ''}`;
+      sBadge.textContent = block.deleted ? 'Removed' : mod ? 'Modified' : 'Original';
+
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'mini-btn';
+      undoBtn.style.marginLeft = 'auto';
+      undoBtn.textContent = '↺ Undo';
+      undoBtn.onclick = () => {
+        block.text = block.orig_text;
+        block.size = block.orig_size;
+        block.color = block.orig_color;
+        block.bold = block.orig_bold;
+        block.deleted = false;
+        syncBlockVisual(block);
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-btn danger';
+      delBtn.dataset.action = 'toggle-del';
+      delBtn.textContent = block.deleted ? 'Restore' : 'Delete';
+      delBtn.onclick = () => {
+        block.deleted = !block.deleted;
+        syncBlockVisual(block);
+      };
+
+      head.append(pBadge, sBadge, undoBtn, delBtn);
+
+      const ta = document.createElement('textarea');
+      ta.value = block.text;
+      ta.disabled = !!block.deleted;
+      ta.onfocus = () => selectPdfItem(block.id, true);
+      ta.oninput = () => {
+        block.text = ta.value;
+        syncBlockVisual(block);
+      };
+
+      const styleRow = document.createElement('div');
+      styleRow.className = 'pdf-style-row';
+
+      const sizeLbl = document.createElement('span');
+      sizeLbl.textContent = 'Size';
+      const sizeInp = document.createElement('input');
+      sizeInp.type = 'number';
+      sizeInp.min = '6';
+      sizeInp.max = '72';
+      sizeInp.dataset.field = 'size';
+      sizeInp.value = String(block.size);
+      sizeInp.oninput = () => {
+        block.size = Math.max(6, Math.min(72, parseFloat(sizeInp.value) || block.orig_size));
+        syncBlockVisual(block);
+      };
+
+      const colorInp = document.createElement('input');
+      colorInp.type = 'color';
+      colorInp.dataset.field = 'color';
+      colorInp.value = block.color || '#0f172a';
+      colorInp.oninput = () => {
+        block.color = colorInp.value;
+        syncBlockVisual(block);
+      };
+
+      const boldChkLbl = document.createElement('label');
+      boldChkLbl.className = 'pdf-chk';
+      const boldChk = document.createElement('input');
+      boldChk.type = 'checkbox';
+      boldChk.dataset.field = 'bold';
+      boldChk.checked = !!block.bold;
+      boldChk.onchange = () => {
+        block.bold = boldChk.checked;
+        syncBlockVisual(block);
+      };
+      boldChkLbl.append(boldChk, document.createTextNode('Bold'));
+
+      const locateBtn = document.createElement('button');
+      locateBtn.type = 'button';
+      locateBtn.className = 'mini-btn';
+      locateBtn.style.marginLeft = 'auto';
+      locateBtn.textContent = 'Locate';
+      locateBtn.onclick = () => selectPdfItem(block.id, true);
+
+      styleRow.append(sizeLbl, sizeInp, colorInp, boldChkLbl, locateBtn);
+      card.append(head, ta, styleRow);
+      list.appendChild(card);
+    });
+  }
+
+  function addPdfBox(whiteout) {
+    if (!pdfState.docId) return;
+    const pageIdx = Math.max(0, Math.min(pdfState.pageCount - 1, parseInt($('#pdfTargetPageSelect').value || '0', 10) || 0));
+    const page = pdfState.pages[pageIdx] || { width: 595, height: 842 };
+    const idx = pdfState.additions.length;
+    const add = {
+      id: `add_${pdfAddSeq++}`,
+      page_idx: pageIdx,
+      x: Math.min(page.width - 200, 56 + (idx % 4) * 20),
+      y: Math.min(page.height - 44, 72 + (idx % 7) * 36),
+      width: 190,
+      height: 28,
+      text: whiteout ? 'Replacement text' : 'New text',
+      size: 12,
+      color: '#0f172a',
+      bold: false,
+      whiteout: !!whiteout,
+      bg_color: '#ffffff'
+    };
+    pdfState.additions.push(add);
+    const layer = document.querySelector(`.pdf-overlay-layer[data-page-idx="${pageIdx}"]`);
+    if (layer) layer.appendChild(createAdditionOverlayEl(add));
+    renderPdfSidebarAdditions();
+    updatePdfStatus();
+    selectPdfItem(add.id, true);
+    const box = findAddOverlayEl(add.id);
+    const txt = box && box.querySelector('.pdf-add-text');
+    if (txt) txt.focus();
+  }
+
+  function removePdfAddition(addId) {
+    pdfState.additions = pdfState.additions.filter(a => a.id !== addId);
+    const box = findAddOverlayEl(addId);
+    if (box) box.remove();
+    if (pdfState.selectedId === addId) pdfState.selectedId = null;
+    renderPdfSidebarAdditions();
+    updatePdfStatus();
+  }
+
+  function findAndReplacePdf() {
+    if (!pdfState.docId) return;
+    const findStr = $('#pdfFindInput').value;
+    const replStr = $('#pdfReplaceInput').value;
+    if (!findStr) {
+      showPdfBanner('Enter text to find before running Replace All.', 'err');
+      return;
+    }
+    let count = 0;
+    pdfState.blocks.forEach(b => {
+      if (!b.deleted && b.text.includes(findStr)) {
+        b.text = b.text.split(findStr).join(replStr);
+        syncBlockVisual(b);
+        count++;
+      }
+    });
+    pdfState.additions.forEach(a => {
+      if (a.text.includes(findStr)) {
+        a.text = a.text.split(findStr).join(replStr);
+        syncAddVisual(a);
+        count++;
+      }
+    });
+    showPdfBanner(
+      count ? `Replaced "${findStr}" in ${count} item${count === 1 ? '' : 's'}.` : `No matches found for "${findStr}".`,
+      count ? 'ok' : 'err'
+    );
+  }
+
+  function resetPdfEdits() {
+    if (!pdfState.docId) return;
+    if (!confirm('Discard all PDF text edits and added boxes?')) return;
+    pdfState.blocks.forEach(b => {
+      b.text = b.orig_text;
+      b.size = b.orig_size;
+      b.color = b.orig_color;
+      b.bold = b.orig_bold;
+      b.deleted = false;
+    });
+    pdfState.additions = [];
+    pdfState.selectedId = null;
+    renderPdfPages();
+    renderPdfSidebarAdditions();
+    renderPdfSidebarBlocks();
+    updatePdfStatus();
+    showPdfBanner('All PDF edits reset to original content.', 'ok');
+  }
+
+  async function uploadPdfFile(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      showPdfBanner('Please choose a valid .pdf file.', 'err');
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      showPdfBanner('PDF exceeds the 20 MB upload limit.', 'err');
+      return;
+    }
+
+    showPdfBanner('', 'ok');
+    $('#pdfDropSub').textContent = `Uploading ${file.name}...`;
+    $('#pdfStatusPill').textContent = 'Uploading PDF...';
+    setPdfControlsEnabled(false);
+
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/pdf/upload', { method: 'POST', body: fd });
+      if (res.status === 401) {
+        showScreen('login');
+        showOtpAlert('Your session expired. Sign in again to edit PDFs.', 'error');
+        return;
+      }
+      if (res.status === 403) {
+        enforceExpiredPlanRedirect(activePlan);
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not process PDF file.');
+      }
+
+      pdfState.docId = data.doc_id;
+      pdfState.filename = data.filename || file.name;
+      pdfState.pageCount = data.page_count || (data.pages || []).length;
+      pdfState.pages = (data.pages || []).map(p => ({
+        index: p.index,
+        width: p.width,
+        height: p.height,
+        image: p.image
+      }));
+      pdfState.blocks = [];
+      (data.pages || []).forEach(p => {
+        (p.blocks || []).forEach(b => {
+          const cleanText = String(b.text || '').replace(/\u00a0/g, ' ');
+          pdfState.blocks.push({
+            id: b.id,
+            page_idx: b.page_idx,
+            bbox: b.bbox,
+            origin_y: b.origin_y,
+            orig_text: cleanText,
+            text: cleanText,
+            orig_size: b.size,
+            size: b.size,
+            orig_color: b.color || '#0f172a',
+            color: b.color || '#0f172a',
+            orig_bold: !!b.bold,
+            bold: !!b.bold,
+            bg_color: b.bg_color || '#ffffff',
+            deleted: false
+          });
+        });
+      });
+      pdfState.additions = [];
+      pdfState.selectedId = null;
+      pdfState.zoomMode = 'fit';
+
+      // Populate page selectors
+      const targetSel = $('#pdfTargetPageSelect');
+      const filterSel = $('#pdfFilterPage');
+      targetSel.innerHTML = '';
+      filterSel.innerHTML = '<option value="all">All Pages</option>';
+      pdfState.pages.forEach(p => {
+        const opt1 = document.createElement('option');
+        opt1.value = String(p.index);
+        opt1.textContent = `Page ${p.index + 1}`;
+        targetSel.appendChild(opt1);
+        const opt2 = document.createElement('option');
+        opt2.value = String(p.index);
+        opt2.textContent = `Page ${p.index + 1}`;
+        filterSel.appendChild(opt2);
+      });
+      $('#pdfSearchBlocks').value = '';
+      $('#pdfDropSub').textContent = `Loaded: ${pdfState.filename} (${pdfState.pageCount} page${pdfState.pageCount === 1 ? '' : 's'})`;
+
+      $('#pdfEmptyState').hidden = true;
+      $('#pdfPagesWrap').hidden = false;
+      setPdfControlsEnabled(true);
+      renderPdfPages();
+      renderPdfSidebarAdditions();
+      renderPdfSidebarBlocks();
+      updatePdfStatus();
+      showPdfBanner(`Loaded "${pdfState.filename}" (${pdfState.blocks.length} editable text lines detected).`, 'ok');
+    } catch (err) {
+      $('#pdfDropSub').textContent = 'Supports .pdf up to 20 MB & 25 pages';
+      updatePdfStatus();
+      setPdfControlsEnabled(!!pdfState.docId);
+      showPdfBanner(err && err.message ? err.message : 'PDF upload failed.', 'err');
+    } finally {
+      $('#pdfUploadInput').value = '';
+    }
+  }
+
+  async function downloadModifiedPdf() {
+    if (!pdfState.docId) return;
+    const btn = $('#pdfDownloadBtn');
+    const origLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Generating PDF...';
+
+    try {
+      const edits = pdfState.blocks
+        .filter(isPdfBlockModified)
+        .map(b => ({
+          page_idx: b.page_idx,
+          bbox: b.bbox,
+          origin_y: b.origin_y,
+          text: b.deleted ? '' : b.text,
+          orig_text: b.orig_text,
+          size: Number(b.size) || 11,
+          color: b.color || '#0f172a',
+          bold: !!b.bold
+        }));
+
+      const additions = pdfState.additions
+        .filter(a => a.whiteout || String(a.text || '').trim() !== '')
+        .map(a => ({
+          page_idx: a.page_idx,
+          x: Number(a.x) || 0,
+          y: Number(a.y) || 0,
+          width: Number(a.width) || 180,
+          height: Number(a.height) || 28,
+          text: String(a.text || ''),
+          size: Number(a.size) || 12,
+          color: a.color || '#0f172a',
+          bold: !!a.bold,
+          whiteout: !!a.whiteout,
+          bg_color: a.bg_color || '#ffffff'
+        }));
+
+      const res = await fetch('/api/pdf/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc_id: pdfState.docId, edits, additions })
+      });
+
+      if (res.status === 401) {
+        showScreen('login');
+        showOtpAlert('Your session expired. Sign in again to download PDF.', 'error');
+        return;
+      }
+      if (res.status === 403) {
+        enforceExpiredPlanRedirect(activePlan);
+        return;
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Could not generate modified PDF.');
+      }
+
+      const blob = await res.blob();
+      const cd = res.headers.get('content-disposition') || '';
+      const fnMatch = cd.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+      const outName = (fnMatch && fnMatch[1]) || `modified_${pdfState.filename || 'document.pdf'}`;
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = outName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showPdfBanner(`Downloaded "${outName}" cleanly.`, 'ok');
+    } catch (err) {
+      showPdfBanner(err && err.message ? err.message : 'PDF download failed.', 'err');
+    } finally {
+      btn.disabled = !pdfState.docId;
+      btn.textContent = origLabel;
+    }
+  }
+
+  function initPdfEditor() {
+    $('#modeTabBuilder').onclick = () => switchAppMode('builder');
+    $('#modeTabPdf').onclick = () => switchAppMode('pdf');
+
+    const triggerUpload = () => $('#pdfUploadInput').click();
+    $('#pdfTopUploadBtn').onclick = triggerUpload;
+    $('#pdfEmptyUploadBtn').onclick = triggerUpload;
+    $('#pdfChooseBtn').onclick = e => {
+      e.stopPropagation();
+      triggerUpload();
+    };
+    const dropZone = $('#pdfDropZone');
+    dropZone.onclick = triggerUpload;
+    dropZone.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerUpload();
+      }
+    };
+    dropZone.ondragover = e => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    };
+    dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+    dropZone.ondrop = e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) uploadPdfFile(f);
+    };
+
+    $('#pdfUploadInput').onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) uploadPdfFile(f);
+    };
+
+    $('#pdfAddTextBtn').onclick = () => addPdfBox(false);
+    $('#pdfAddWhiteoutBtn').onclick = () => addPdfBox(true);
+    $('#pdfReplaceAllBtn').onclick = findAndReplacePdf;
+    $('#pdfResetEditsBtn').onclick = resetPdfEdits;
+    $('#pdfFilterPage').onchange = renderPdfSidebarBlocks;
+    $('#pdfSearchBlocks').oninput = renderPdfSidebarBlocks;
+
+    $('#pdfZoomOutBtn').onclick = () => {
+      pdfState.zoomMode = 'manual';
+      pdfState.zoomFactor = Math.max(0.42, +(pdfState.zoomFactor - 0.1).toFixed(2));
+      applyPdfZoom();
+    };
+    $('#pdfZoomInBtn').onclick = () => {
+      pdfState.zoomMode = 'manual';
+      pdfState.zoomFactor = Math.min(1.6, +(pdfState.zoomFactor + 0.1).toFixed(2));
+      applyPdfZoom();
+    };
+    $('#pdfZoomFitBtn').onclick = () => {
+      pdfState.zoomMode = 'fit';
+      applyPdfZoom();
+    };
+
+    $('#pdfDownloadBtn').onclick = downloadModifiedPdf;
+    $('#closePdfBannerBtn').onclick = () => showPdfBanner('', 'ok');
+  }
+
+  /* =========================================================
+     REAL SMTP EMAIL OTP VERIFICATION & 7-DAY SESSION ROUTER
+  ========================================================= */
+  let otpChallenge = {
+    email: '',
+    expiresAt: 0,
+    resendAt: 0,
+    timerId: null
+  };
+
+  function showOtpAlert(msg, type = 'info') {
+    const box = $('#otpAlert');
+    if (!msg) { box.hidden = true; box.textContent = ''; return; }
+    box.className = `otp-alert ${type}`;
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function showPlanAlert(msg, type = 'info') {
+    const box = $('#planAlert');
+    if (!msg) { box.hidden = true; box.textContent = ''; return; }
+    box.className = `otp-alert ${type}`;
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function isActivePlanValid() {
+    return !!(activePlan && Number(activePlan.expires_at || 0) * 1000 > Date.now());
+  }
+
+  function stopPlanWatchdog() {
+    if (planWatchdogTimer) {
+      clearTimeout(planWatchdogTimer);
+      planWatchdogTimer = null;
+    }
+  }
+
+  function enforceExpiredPlanRedirect(expiredInfo = null) {
+    stopPlanWatchdog();
+    if (!verifiedUserEmail && window.location.protocol !== 'file:') {
+      try { window.history.replaceState({}, '', '/'); } catch (e) {}
+      showScreen('login');
+      return;
+    }
+    if (expiredInfo) expiredPlan = expiredInfo;
+    activePlan = null;
+    trialEligible = false;
+    $('#studioApp').hidden = true;
+    try { window.history.replaceState({}, '', '/payment'); } catch (e) {}
+    showScreen('payment');
+  }
+
+  async function verifyServerSubscription(force = false) {
+    if (window.location.protocol === 'file:') return true;
+    if (!verifiedUserEmail) {
+      showScreen('login');
+      return false;
+    }
+    if (!isActivePlanValid()) {
+      enforceExpiredPlanRedirect(expiredPlan || activePlan);
+      return false;
+    }
+    const now = Date.now();
+    if (!force && (now - lastServerPlanSync) < 15000) return true;
+    lastServerPlanSync = now;
+    try {
+      const res = await fetch('/api/auth/status');
+      const data = await res.json();
+      if (!res.ok) return isActivePlanValid();
+      if (!data.authenticated) {
+        stopPlanWatchdog();
+        verifiedUserEmail = '';
+        activePlan = null;
+        expiredPlan = null;
+        trialEligible = true;
+        sessionExpiresAt = 0;
+        showScreen('login');
+        showOtpAlert('Your 7-day login session expired. Sign in again to continue.', 'error');
+        return false;
+      }
+      verifiedUserEmail = data.email || verifiedUserEmail;
+      sessionExpiresAt = data.session_expires_at || sessionExpiresAt;
+      trialEligible = typeof data.trial_eligible === 'boolean' ? data.trial_eligible : trialEligible;
+      if (!data.has_active_plan || !data.plan) {
+        enforceExpiredPlanRedirect(data.expired_plan || activePlan);
+        return false;
+      }
+      activePlan = data.plan;
+      expiredPlan = null;
+      return true;
+    } catch (e) {
+      return isActivePlanValid();
+    }
+  }
+
+  function startPlanWatchdog() {
+    stopPlanWatchdog();
+    if (!isActivePlanValid()) {
+      enforceExpiredPlanRedirect(expiredPlan || activePlan);
+      return;
+    }
+    const tick = async () => {
+      if ($('#studioApp').hidden) return;
+      if (!isActivePlanValid()) {
+        enforceExpiredPlanRedirect(activePlan);
+        return;
+      }
+      if (Date.now() - lastServerPlanSync >= 60000) {
+        const ok = await verifyServerSubscription(true);
+        if (!ok) return;
+      }
+      const remMs = Number(activePlan.expires_at || 0) * 1000 - Date.now();
+      if (remMs <= 0) {
+        enforceExpiredPlanRedirect(activePlan);
+        return;
+      }
+      // Cap timer delay <= 15s to prevent 32-bit setTimeout overflow on 30/180/365-day plans
+      const delay = Math.max(250, Math.min(remMs + 150, 15000));
+      planWatchdogTimer = setTimeout(tick, delay);
+    };
+    const initialRemMs = Number(activePlan.expires_at || 0) * 1000 - Date.now();
+    const initialDelay = Math.max(250, Math.min(initialRemMs + 150, 15000));
+    planWatchdogTimer = setTimeout(tick, initialDelay);
+  }
+
+  function showScreen(screen) {
+    if (screen !== 'login' && !verifiedUserEmail && window.location.protocol !== 'file:') {
+      try { window.history.replaceState({}, '', '/'); } catch (e) {}
+      screen = 'login';
+    }
+    if (screen === 'studio' && !isActivePlanValid()) {
+      enforceExpiredPlanRedirect(expiredPlan || activePlan);
+      return;
+    }
+    if (screen !== 'studio') {
+      stopPlanWatchdog();
+    }
+
+    $('#otpGate').hidden = screen !== 'login';
+    $('#planGate').hidden = screen !== 'payment';
+    $('#studioApp').hidden = screen !== 'studio';
+
+    if (screen === 'payment') {
+      $('#planUserEmailChip').textContent = verifiedUserEmail || 'Signed in';
+      if (sessionExpiresAt) {
+        const expDate = new Date(sessionExpiresAt * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        $('#planSessionChip').textContent = `7-Day Session valid until ${expDate}`;
+      }
+      resetPlanButtons();
+
+      if (isActivePlanValid()) {
+        const planExp = new Date(activePlan.expires_at * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        $('#planHeading').textContent = 'Manage Your Subscription Plan';
+        $('#planSubtitle').textContent = 'Your subscription is active. Continue to Quotation Studio Pro or upgrade below.';
+        $('#planBackBtn').hidden = false;
+        $('#planBackBtn').textContent = `← Back to Studio (${activePlan.short_label || activePlan.duration})`;
+        showPlanAlert(`Active Plan: ${activePlan.name} (valid until ${planExp}). You can continue to Studio or switch plans below.`, 'success');
+      } else if (expiredPlan) {
+        const expStr = expiredPlan.expires_at
+          ? new Date(expiredPlan.expires_at * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          : '';
+        $('#planBackBtn').hidden = true;
+        $('#planHeading').textContent = 'Subscription Expired — Payment Required';
+        $('#planSubtitle').textContent = 'Your plan has expired. Complete payment for any plan below to unlock the platform.';
+        showPlanAlert(`Your ${expiredPlan.name || 'previous'} plan expired${expStr ? ` on ${expStr}` : ''}. Choose a paid plan below to restore full access.`, 'error');
+      } else {
+        $('#planBackBtn').hidden = true;
+        $('#planHeading').textContent = 'Choose Your Quotation Studio Plan';
+        $('#planSubtitle').textContent = 'Start with a 7-Day Free Trial or select a paid plan below to unlock your quotation & PDF workspace.';
+      }
+    }
+
+    if (screen === 'studio') {
+      $('#verifiedEmailLabel').textContent = verifiedUserEmail;
+      const planExp = new Date(activePlan.expires_at * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const badgeLabel = activePlan.short_label || activePlan.duration;
+      $('#planBadgeBtn').textContent = activePlan.is_trial ? `🎁 ${badgeLabel}` : `★ ${badgeLabel}`;
+      $('#planBadgeBtn').title = `${activePlan.name} active until ${planExp}`;
+      document.fonts.ready.then(() => {
+        layout();
+        applyZoom();
+      });
+      layout();
+      applyZoom();
+      startPlanWatchdog();
+    }
+  }
+
+  function updateOtpTimers() {
+    const now = Date.now();
+    const remSec = Math.max(0, Math.ceil((otpChallenge.expiresAt - now) / 1000));
+    const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+    const ss = String(remSec % 60).padStart(2, '0');
+    $('#otpExpiryText').textContent = `${mm}:${ss}`;
+
+    const resendSec = Math.max(0, Math.ceil((otpChallenge.resendAt - now) / 1000));
+    const resendBtn = $('#resendOtpBtn');
+    if (resendSec > 0) {
+      resendBtn.disabled = true;
+      resendBtn.textContent = `Resend (${resendSec}s)`;
+    } else {
+      resendBtn.disabled = false;
+      resendBtn.textContent = 'Resend OTP';
+    }
+
+    if (remSec === 0 && otpChallenge.timerId) {
+      clearInterval(otpChallenge.timerId);
+      otpChallenge.timerId = null;
+      showOtpAlert('Your OTP has expired. Click Resend OTP to receive a new code.', 'error');
+    }
+  }
+
+  async function requestServerOtp(email) {
+    if (window.location.protocol === 'file:') {
+      throw new Error('Open this app via http://127.0.0.1:5000/ (run python app.py) so real SMTP OTP emails can be sent.');
+    }
+    const res = await fetch('/api/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Could not send OTP email.');
+    }
+
+    otpChallenge.email = email;
+    otpChallenge.expiresAt = Date.now() + (data.expires_in || 300) * 1000;
+    otpChallenge.resendAt = Date.now() + (data.resend_in || 30) * 1000;
+
+    if (otpChallenge.timerId) clearInterval(otpChallenge.timerId);
+    otpChallenge.timerId = setInterval(updateOtpTimers, 1000);
+    updateOtpTimers();
+
+    $('#otpTargetEmail').textContent = email;
+    $('#otpEmailForm').hidden = true;
+    $('#otpVerifyForm').hidden = false;
+    showOtpAlert(`OTP sent to ${email}. Please check your inbox.`, 'success');
+
+    const inputs = $$('#otpDigits input');
+    inputs.forEach(i => { i.value = ''; });
+    inputs[0].focus();
+  }
+
+  async function handleLoginSuccess(data) {
+    if (otpChallenge.timerId) {
+      clearInterval(otpChallenge.timerId);
+      otpChallenge.timerId = null;
+    }
+    verifiedUserEmail = data.email || otpChallenge.email;
+    activePlan = data.plan || null;
+    expiredPlan = data.expired_plan || null;
+    trialEligible = typeof data.trial_eligible === 'boolean' ? data.trial_eligible : !activePlan && !expiredPlan;
+    sessionExpiresAt = data.session_expires_at || 0;
+    lastServerPlanSync = Date.now();
+
+    if (isActivePlanValid()) {
+      try { window.history.replaceState({}, '', '/'); } catch (e) {}
+      showScreen('studio');
+    } else {
+      try { window.history.pushState({}, '', '/payment'); } catch (e) {}
+      showScreen('payment');
+    }
+  }
+
+  async function lockStudio() {
+    stopPlanWatchdog();
+    try { await fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+    verifiedUserEmail = '';
+    activePlan = null;
+    expiredPlan = null;
+    trialEligible = true;
+    sessionExpiresAt = 0;
+    try { window.history.replaceState({}, '', '/'); } catch (e) {}
+    showScreen('login');
+    $('#otpVerifyForm').hidden = true;
+    $('#otpEmailForm').hidden = false;
+    showOtpAlert('Signed out. Verify your email with an OTP to sign back in.', 'info');
+    $('#otpEmailInput').focus();
+  }
+
+  async function initOtpGate() {
+    if (window.location.protocol === 'file:') {
+      showOtpAlert('Open via http://127.0.0.1:5000/ (run python app.py) to enable real SMTP OTP and Razorpay.', 'error');
+    }
+
+    $('#otpEmailForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = $('#otpEmailInput').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showOtpAlert('Please enter a valid email address.', 'error');
+        return;
+      }
+      const btn = $('#sendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+      showOtpAlert('');
+      try {
+        await requestServerOtp(email);
+      } catch (err) {
+        showOtpAlert(err && err.message ? err.message : 'Failed to send OTP.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send 6-Digit OTP →';
+      }
+    };
+
+    $('#resendOtpBtn').onclick = async () => {
+      if (Date.now() < otpChallenge.resendAt) return;
+      showOtpAlert('');
+      try {
+        await requestServerOtp(otpChallenge.email);
+      } catch (err) {
+        showOtpAlert(err && err.message ? err.message : 'Failed to resend OTP.', 'error');
+      }
+    };
+
+    $('#changeEmailBtn').onclick = () => {
+      if (otpChallenge.timerId) { clearInterval(otpChallenge.timerId); otpChallenge.timerId = null; }
+      $('#otpVerifyForm').hidden = true;
+      $('#otpEmailForm').hidden = false;
+      showOtpAlert('');
+      $('#otpEmailInput').focus();
+    };
+
+    const digitInputs = $$('#otpDigits input');
+    digitInputs.forEach((inp, idx) => {
+      inp.addEventListener('input', () => {
+        const clean = inp.value.replace(/\D/g, '');
+        if (clean.length > 1) {
+          clean.slice(0, 6).split('').forEach((ch, offset) => {
+            if (digitInputs[idx + offset]) digitInputs[idx + offset].value = ch;
+          });
+          const nextIdx = Math.min(5, idx + clean.length);
+          digitInputs[nextIdx].focus();
+          return;
+        }
+        inp.value = clean;
+        if (clean && idx < 5) digitInputs[idx + 1].focus();
+      });
+
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !inp.value && idx > 0) {
+          digitInputs[idx - 1].focus();
+        }
+      });
+
+      inp.addEventListener('paste', e => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+        if (!pasted) return;
+        e.preventDefault();
+        pasted.slice(0, 6).split('').forEach((ch, i) => {
+          if (digitInputs[i]) digitInputs[i].value = ch;
+        });
+        digitInputs[Math.min(5, pasted.length - 1)].focus();
+      });
+    });
+
+    $('#otpVerifyForm').onsubmit = async e => {
+      e.preventDefault();
+      const entered = digitInputs.map(i => i.value.trim()).join('');
+      if (entered.length !== 6) {
+        showOtpAlert('Please enter all 6 digits of the OTP.', 'error');
+        return;
+      }
+      const btn = $('#verifyOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      showOtpAlert('');
+      try {
+        const res = await fetch('/api/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: otpChallenge.email, otp: entered })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'OTP verification failed.');
+        }
+        await handleLoginSuccess(data);
+      } catch (err) {
+        showOtpAlert(err && err.message ? err.message : 'OTP verification failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Continue →';
+      }
+    };
+
+    $('#lockAppBtn').onclick = lockStudio;
+
+    window.addEventListener('focus', () => {
+      if (verifiedUserEmail && !$('#studioApp').hidden) verifyServerSubscription(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && verifiedUserEmail && !$('#studioApp').hidden) verifyServerSubscription(false);
+    });
+    window.addEventListener('popstate', () => {
+      if (verifiedUserEmail && !isActivePlanValid()) {
+        enforceExpiredPlanRedirect(expiredPlan || activePlan);
+      }
+    });
+
+    if (window.location.protocol !== 'file:') {
+      try {
+        const res = await fetch('/api/auth/status');
+        const data = await res.json();
+        if (res.ok && data.authenticated && data.email) {
+          verifiedUserEmail = data.email;
+          activePlan = data.plan || null;
+          expiredPlan = data.expired_plan || null;
+          trialEligible = typeof data.trial_eligible === 'boolean' ? data.trial_eligible : !activePlan && !expiredPlan;
+          sessionExpiresAt = data.session_expires_at || 0;
+          lastServerPlanSync = Date.now();
+
+          const handledBridge = await processPaymentBridgeReturn();
+          if (handledBridge) return;
+
+          if (!isActivePlanValid()) {
+            try { window.history.replaceState({}, '', '/payment'); } catch (e) {}
+            showScreen('payment');
+          } else {
+            try { window.history.replaceState({}, '', '/'); } catch (e) {}
+            showScreen('studio');
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  /* =========================================================
+     BOOTSTRAP
+  ========================================================= */
+  loadState();
+  renderPreviewFields();
+  renderSidebarFields();
+  applyMantraVisibility();
+  applyCurrencyDisplay();
+  applyTemplate(state.template, false);
+  renderAllRowsAndCalc();
+  initStudioEvents();
+  initOtpGate();
+})();
+</script>
+</body>
+</html>
