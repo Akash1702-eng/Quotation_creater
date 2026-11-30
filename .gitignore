@@ -1,5 +1,4 @@
 .env
-studio_users.json
 studio_users.tmp
 __pycache__/
 *.pyc

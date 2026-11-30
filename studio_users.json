@@ -1,0 +1,58 @@
+{
+  "akashkhurd1702@gmail.com": {
+    "email": "akashkhurd1702@gmail.com",
+    "last_login_at": 1796045217,
+    "session_expires_at": 1796650017,
+    "trial_used": true,
+    "plan": {
+      "id": "12m",
+      "name": "12 Months Business",
+      "duration": "12 Months",
+      "short_label": "12M Plan",
+      "amount_rupees": 899,
+      "payment_id": "pay_U6OngblpKB9ym7",
+      "order_id": "",
+      "tx_ref": "QTX-74776E4976FE",
+      "activated_at": 1796063288,
+      "expires_at": 1827599288,
+      "is_trial": false
+    }
+  },
+  "akash.1252030027@vit.edu": {
+    "email": "akash.1252030027@vit.edu",
+    "last_login_at": 1796047293,
+    "session_expires_at": 1796652093,
+    "trial_used": true,
+    "trial_activated_at": 1796047295,
+    "plan": {
+      "id": "trial",
+      "name": "7 Days Free Trial",
+      "duration": "7 Days Trial",
+      "short_label": "7-Day Trial",
+      "amount_rupees": 0,
+      "payment_id": "FREE-TRIAL",
+      "order_id": "",
+      "tx_ref": "TRIAL-4A314387",
+      "activated_at": 1796047295,
+      "expires_at": 1796652095,
+      "is_trial": true
+    }
+  },
+  "ghongane.milind2122@gmail.com": {
+    "email": "ghongane.milind2122@gmail.com",
+    "trial_used": true,
+    "plan": {
+      "id": "12m",
+      "name": "12 Months Business",
+      "duration": "12 Months",
+      "short_label": "12M Plan",
+      "amount_rupees": 899,
+      "payment_id": "MANUAL-12M-ADMIN",
+      "order_id": "",
+      "tx_ref": "ADMIN-12M-MILIND",
+      "activated_at": 1796063288,
+      "expires_at": 1827599288,
+      "is_trial": false
+    }
+  }
+}

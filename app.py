@@ -233,6 +233,61 @@ def _build_unicode_font_css() -> str:
 _UNICODE_FONT_CSS = _build_unicode_font_css()
 
 
+def _seed_pg_from_json(conn) -> None:
+    """Seed missing or upgraded plan records from studio_users.json into PostgreSQL once per boot."""
+    if not USERS_DB.exists():
+        return
+    try:
+        seed_data = json.loads(USERS_DB.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if not isinstance(seed_data, dict):
+        return
+
+    now_int = int(time.time())
+    with conn.cursor() as cur:
+        cur.execute("SELECT email, data FROM studio_users")
+        existing = {}
+        for row_email, raw_json in cur.fetchall():
+            try:
+                existing[row_email] = json.loads(raw_json)
+            except Exception:
+                existing[row_email] = {}
+
+        for user_email, seed_rec in seed_data.items():
+            if not isinstance(seed_rec, dict):
+                continue
+            pg_rec = existing.get(user_email)
+            if not pg_rec:
+                cur.execute(
+                    """
+                    INSERT INTO studio_users (email, data, updated_at)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (email) DO UPDATE
+                    SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at
+                    """,
+                    (user_email, json.dumps(seed_rec), now_int),
+                )
+                continue
+
+            seed_plan = seed_rec.get("plan") if isinstance(seed_rec.get("plan"), dict) else {}
+            pg_plan = pg_rec.get("plan") if isinstance(pg_rec.get("plan"), dict) else {}
+            if int(seed_plan.get("expires_at", 0) or 0) > int(pg_plan.get("expires_at", 0) or 0):
+                merged = dict(pg_rec)
+                merged["email"] = user_email
+                merged["trial_used"] = bool(pg_rec.get("trial_used") or seed_rec.get("trial_used"))
+                merged["plan"] = seed_plan
+                cur.execute(
+                    """
+                    INSERT INTO studio_users (email, data, updated_at)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (email) DO UPDATE
+                    SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at
+                    """,
+                    (user_email, json.dumps(merged), now_int),
+                )
+
+
 def _pg_connect():
     """Open a PostgreSQL connection and ensure the studio_users table exists."""
     global _pg_initialized
@@ -250,6 +305,7 @@ def _pg_connect():
                 )
                 """
             )
+        _seed_pg_from_json(conn)
         conn.commit()
         _pg_initialized = True
     return conn
