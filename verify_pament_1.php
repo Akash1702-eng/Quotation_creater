@@ -101,8 +101,11 @@ function buildReturnRedirect(
 function redirectBack(string $url): void {
     header('Location: ' . $url, true, 302);
     $jsonUrl = json_encode($url, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-    echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting...</title></head><body>';
-    echo '<p>Returning to Quotation Studio... <a href="' . h($url) . '">Click here if not redirected</a>.</p>';
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    echo '<title>Redirecting...</title>';
+    echo '<style>*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;background:#0f172a;color:#f8fafc;min-height:100vh;min-height:100dvh;margin:0;padding:20px;display:flex;align-items:center;justify-content:center;text-align:center}';
+    echo '.box{max-width:420px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px 20px}p{margin:0;font-size:14px;line-height:1.5;color:#cbd5e1}a{color:#60a5fa;font-weight:600}</style>';
+    echo '</head><body><div class="box"><p>Returning to Quotation Studio... <a href="' . h($url) . '">Click here if not redirected</a>.</p></div>';
     echo '<script>window.location.replace(' . ($jsonUrl !== false ? $jsonUrl : '""') . ');</script></body></html>';
     exit;
 }
@@ -151,10 +154,11 @@ function renderMessagePage(string $title, string $message, string $backUrl = '')
     http_response_code(400);
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>' . h($title) . '</title>';
-    echo '<style>body{font-family:Inter,Arial,sans-serif;background:#0f172a;color:#0f172a;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}';
-    echo '.card{max-width:460px;width:100%;background:#fff;border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.4)}';
-    echo 'h1{margin:0 0 10px;font-size:20px}p{color:#475569;font-size:14px;line-height:1.55}';
-    echo '.btn{display:inline-block;margin-top:16px;background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px}</style>';
+    echo '<style>*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:#0f172a;display:flex;align-items:flex-start;justify-content:center;min-height:100vh;min-height:100dvh;margin:0;padding:clamp(12px,3vw,24px);overflow-y:auto}';
+    echo '.card{max-width:460px;width:100%;margin:auto;background:#fff;border-radius:16px;padding:clamp(20px,4vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.4)}';
+    echo 'h1{margin:0 0 10px;font-size:clamp(18px,4.5vw,21px);line-height:1.3;overflow-wrap:anywhere}p{margin:0;color:#475569;font-size:14px;line-height:1.55;overflow-wrap:anywhere}';
+    echo '.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:18px;background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;text-align:center}';
+    echo '.btn:hover{background:#1d4ed8}@media (max-width:480px){.btn{width:100%}}</style>';
     echo '</head><body><div class="card"><h1>' . h($title) . '</h1><p>' . h($message) . '</p>';
     if ($backUrl !== '') {
         echo '<a class="btn" href="' . h($backUrl) . '">← Return to Quotation Studio</a>';
@@ -287,21 +291,94 @@ if ($rzpJson === false) {
 <title>Razorpay Secure Checkout — <?php echo h($qno); ?></title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);min-height:100vh;display:grid;place-items:center;padding:20px;color:#0f172a}
-  .pay-card{width:100%;max-width:440px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 28px 65px rgba(0,0,0,.45)}
+  html,body{min-height:100%}
+  body{
+    font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:clamp(12px,3vw,24px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    color:#0f172a;
+  }
+  .pay-card{
+    width:100%;
+    max-width:460px;
+    margin:auto;
+    background:#fff;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 28px 65px rgba(0,0,0,.45);
+  }
   .pay-head{background:#0f172a;color:#fff;padding:22px 24px}
-  .pay-head h1{font-size:18px;font-weight:700}
-  .pay-head p{font-size:12.5px;color:#94a3b8;margin-top:4px}
+  .pay-head h1{font-size:clamp(17px,4vw,20px);font-weight:700;line-height:1.3}
+  .pay-head p{font-size:12.5px;color:#94a3b8;margin-top:5px;overflow-wrap:anywhere}
   .pay-body{padding:24px}
-  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px}
-  .row span{color:#64748b}
-  .amt-box{margin:16px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;text-align:center}
-  .amt-box small{display:block;color:#64748b;font-size:12px}
-  .amt-box strong{font-size:26px;color:#0f172a}
-  .btn{width:100%;padding:12px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px solid #f1f5f9;
+    font-size:13.5px;
+  }
+  .row span{color:#64748b;flex-shrink:0}
+  .row strong{
+    color:#0f172a;
+    text-align:right;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    min-width:0;
+  }
+  .amt-box{
+    margin:16px 0;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:14px 12px;
+    text-align:center;
+  }
+  .amt-box small{display:block;color:#64748b;font-size:12px;margin-bottom:4px}
+  .amt-box strong{
+    display:block;
+    font-size:clamp(22px,6vw,28px);
+    line-height:1.2;
+    color:#0f172a;
+    overflow-wrap:anywhere;
+  }
+  .btn{
+    width:100%;
+    min-height:46px;
+    padding:12px 16px;
+    border:0;
+    border-radius:10px;
+    font-size:14.5px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:8px;
+    touch-action:manipulation;
+    transition:background .15s,transform .08s,opacity .15s;
+  }
+  .btn:active{transform:scale(.99)}
   .btn-pay{background:#2563eb;color:#fff}
   .btn-pay:hover{background:#1d4ed8}
   .btn-cancel{background:#f1f5f9;color:#334155}
+  .btn-cancel:hover{background:#e2e8f0}
+  @media (max-width:480px){
+    .pay-card{border-radius:14px}
+    .pay-head{padding:18px 16px}
+    .pay-body{padding:18px 16px}
+    .row{font-size:13px;padding:9px 0}
+  }
+  @media (max-width:360px){
+    .row{flex-direction:column;gap:3px}
+    .row strong{text-align:left}
+  }
 </style>
 </head>
 <body>
