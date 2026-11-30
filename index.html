@@ -795,6 +795,15 @@ body:not(.exporting) [contenteditable]:empty::before{
   letter-spacing:0;
 }
 body.exporting [contenteditable]:empty::before{content:""}
+body.exporting .stage{
+  display:block !important;
+  background:#ffffff !important;
+  padding:0 !important;
+  overflow:visible !important;
+}
+body.exporting #scaleBox{width:794px !important;height:auto !important;margin:0 !important}
+body.exporting #pages{transform:none !important;width:794px !important;margin:0 !important}
+body.exporting .page{box-shadow:none !important;margin:0 !important}
 
 /* Base Quotation Structural Elements */
 .om{text-align:center;color:#c8511b;font:700 13.5px "Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;margin-bottom:2px}
@@ -820,7 +829,7 @@ header.q-header{
 .qn > div{display:flex;justify-content:flex-end;gap:5px;margin-bottom:2px}
 .qn-lbl{color:#475569;font-weight:600}
 
-table.q-table{width:100%;border-collapse:collapse}
+table.q-table{width:100%;border-collapse:collapse;border-spacing:0}
 .items{table-layout:fixed}
 .items th,.items td{border:1px solid #1e293b;padding:4.5px 7px;vertical-align:middle}
 .items th{color:var(--accent);font-size:12px;font-weight:700;background:#fff}
@@ -3262,7 +3271,8 @@ body.exporting .del{display:none}
     if (document.activeElement) document.activeElement.blur();
 
     const stage = $('#previewStage');
-    const prevScroll = stage.scrollTop;
+    const prevScrollTop = stage.scrollTop;
+    const prevScrollLeft = stage.scrollLeft;
     const pagesWrap = $('#pages');
     const scaleBox = $('#scaleBox');
 
@@ -3271,26 +3281,65 @@ body.exporting .del{display:none}
     scaleBox.style.width = '794px';
     scaleBox.style.height = 'auto';
     stage.scrollTop = 0;
+    stage.scrollLeft = 0;
 
     try {
       await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
-      const pages = $$('.page');
+      const pages = $$('.page').filter(p => !p.hidden && p.offsetParent !== null);
       for (let i = 0; i < pages.length; i++) {
-        pages[i].style.boxShadow = 'none';
-        const canvas = await html2canvas(pages[i], {
-          scale: 2.5,
+        const targetPage = pages[i];
+        const targetId = targetPage.id;
+        targetPage.style.boxShadow = 'none';
+        const canvas = await html2canvas(targetPage, {
+          scale: 2,
           backgroundColor: '#ffffff',
           useCORS: true,
           logging: false,
+          x: 0,
+          y: 0,
+          width: 794,
+          height: 1122,
           scrollX: 0,
           scrollY: 0,
-          windowWidth: pages[i].scrollWidth,
-          windowHeight: pages[i].scrollHeight
+          windowWidth: 1440,
+          windowHeight: 1200,
+          onclone: clonedDoc => {
+            const cStage = clonedDoc.getElementById('previewStage');
+            const cBox = clonedDoc.getElementById('scaleBox');
+            const cWrap = clonedDoc.getElementById('pages');
+            if (cStage) {
+              cStage.style.display = 'block';
+              cStage.style.background = '#ffffff';
+              cStage.style.padding = '0';
+              cStage.style.overflow = 'visible';
+              cStage.style.width = '794px';
+            }
+            if (cBox) {
+              cBox.style.width = '794px';
+              cBox.style.height = 'auto';
+              cBox.style.margin = '0';
+            }
+            if (cWrap) {
+              cWrap.style.transform = 'none';
+              cWrap.style.width = '794px';
+              cWrap.style.margin = '0';
+            }
+            clonedDoc.querySelectorAll('.page').forEach(pg => {
+              pg.style.margin = '0';
+              pg.style.boxShadow = 'none';
+              if (targetId && pg.id !== targetId) pg.style.display = 'none';
+            });
+          }
         });
-        pages[i].style.boxShadow = '';
+        targetPage.style.boxShadow = '';
         if (i > 0) pdf.addPage();
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+        const pdfW = 210;
+        const pdfH = Math.min(297, +((canvas.height * pdfW) / canvas.width).toFixed(2));
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(0, 0, 210, 297, 'F');
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfW, pdfH, undefined, 'FAST');
       }
       const qNo = (state.fields.qno || 'new').replace(/[^\w-]+/g, '_') || 'new';
       const coSlug = (state.fields.company || 'Quotation').split('\n')[0].trim().replace(/[^\w-]+/g, '_') || 'Quotation';
@@ -3300,7 +3349,8 @@ body.exporting .del{display:none}
     } finally {
       document.body.classList.remove('exporting');
       applyZoom();
-      stage.scrollTop = prevScroll;
+      stage.scrollTop = prevScrollTop;
+      stage.scrollLeft = prevScrollLeft;
       btn.disabled = false;
       btn.textContent = '⬇ Download PDF';
     }
